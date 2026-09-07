@@ -39,8 +39,8 @@ notebook. They disagree by roughly a factor of two. Reporting only the larger
 one would be choosing the flattering series.
 
 **Never sum SEDS component codes.** `TEICB` is the published industrial total
-and the other 51 codes ending in `ICB` are its parts. Summing them all
-double counts by 4.10x. Go through `mvbaseline.seds.select_series`, which takes
+and the other 53 codes ending in `ICB` are its parts. Summing them all
+double counts by 4.17x. Go through `mvbaseline.seds.select_series`, which takes
 one MSN and cannot aggregate.
 
 ## Layout

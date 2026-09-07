@@ -7,9 +7,9 @@ and caches to Parquet.
 The one trap this module exists to prevent: SEDS MSN codes are a mixture of
 published totals and their own components. Every code ending in `ICB` is
 industrial-sector consumption in billion Btu, and `TEICB` is the published
-total of the other 51. Summing all codes ending in `ICB` therefore
-double counts by roughly a factor of four (verified at 4.10x for Washington in
-2000: 2,241,831 against a published total of 546,496). `select_series` takes an
+total of the other 53. Summing all codes ending in `ICB` therefore
+double counts by roughly a factor of four (verified at 4.17x for Washington in
+2000: 2,276,201 against a published total of 546,496). `select_series` takes an
 explicit MSN and never aggregates across codes, so the mistake is not
 available.
 """

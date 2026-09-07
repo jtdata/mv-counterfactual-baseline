@@ -6,13 +6,18 @@ to the next.
 | # | Notebook | Question it answers | Produces |
 |---|---|---|---|
 | 00 | `00_problem_definition` | What are we measuring, over what periods, and against what baseline? | The M&V frame (IPMVP Option C), the period diagram, the estimand in words, the constants in `config.py` |
-| 01 | `01_data_and_traps` | What is in SEDS, and how does it mislead? | The panel; the double-counting demonstration; the outcome choice; weather and economic covariates |
+| 01 | `01_data_and_traps` | What is in SEDS, and how does it mislead? | The analysis panel at `data/processed/panel.parquet`; the double-counting demonstration; the outcome choice; the donor-screening evidence `03` argues from |
 | 02 | `02_naive_baselines` | What do the standard single-unit methods report? | Pre versus post difference; an ASHRAE Guideline 14 regression baseline with CV(RMSE) and NMBE. Both wrong on purpose |
 | 03 | `03_donor_pool` | Which states may build the counterfactual? | The spillover argument, and the measured bias from a contaminated pool |
 | 04 | `04_did_and_event_study` | Do the pre-trends support a panel estimator, and when did the effect start? | Two-way fixed effects DiD; an event study that dates the 2000 anticipation |
 | 05 | `05_synthetic_control` | What is the effect, and how confident can we be? | The headline estimate; placebo in space and time; RMSPE ratio; leave-one-out |
 | 06 | `06_model_comparison` | Does the answer depend on the estimator or on the design? | Eight estimators, one table, with the donor pool varied alongside |
 | 07 | `07_second_case` | Does the method work when the effect is small? | Initiative 937 as a real efficiency policy; the portable M&V checklist |
+
+External covariates (NOAA degree days, BEA state output, BLS manufacturing
+employment) are deliberately not fetched in `01`. Choosing a predictor set is
+a decision that changes the estimate, so it belongs with the estimator that
+uses it, recorded as its own ADR, in `05`.
 
 ## Working order
 

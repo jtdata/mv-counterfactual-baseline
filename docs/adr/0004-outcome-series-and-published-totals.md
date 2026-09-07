@@ -16,16 +16,16 @@ load that disappeared was electricity. Washington industrial electricity
 largely unaffected and dilute the signal.
 
 **How to aggregate.** SEDS MSN codes mix published totals with their own
-components. Fifty-two codes end in `ICB`, of which `TEICB` is the published
-industrial total and the other 51 are its parts. Summing every code ending in
-`ICB` therefore adds the total to its own components. Verified against the real
-file for Washington in 2000:
+components. Fifty-four codes end in `ICB`, of which `TEICB` is the published
+industrial total and the other 53 are its parts. Summing every code ending in
+`ICB` therefore adds the total to its own components. Verified against the
+current EIA release for Washington in 2000:
 
 | Quantity | Billion Btu |
 |---|---|
 | `TEICB`, the published total | 546,496 |
-| Sum of all 52 codes ending in `ICB` | 2,241,831 |
-| Inflation factor | **4.10x** |
+| Sum of all 54 codes ending in `ICB` | 2,276,201 |
+| Inflation factor | **4.17x** |
 
 The exploratory notebook this project replaces did exactly that, then ran a
 synthetic control on the result.

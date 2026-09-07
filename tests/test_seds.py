@@ -50,7 +50,7 @@ def test_summing_every_icb_code_double_counts(seds):
 
     The exploratory notebook summed every MSN ending in ICB, which adds the
     published total to its own components. Against the real data that inflated
-    Washington's 2000 industrial energy by 4.10x. Here the fixture is
+    Washington's 2000 industrial energy by 4.17x. Here the fixture is
     constructed so the inflation is exactly 2x, and `select_series` is shown
     not to do it.
     """

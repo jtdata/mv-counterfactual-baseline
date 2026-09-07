@@ -131,9 +131,9 @@ falsify the result.
 
 ### 01 Data and the traps in SEDS
 Load EIA SEDS. Document the MSN code scheme. **Demonstrate the double-counting
-trap**: summing every code ending in `ICB` gives 2,241,831 billion Btu for
+trap**: summing every code ending in `ICB` gives 2,276,201 billion Btu for
 Washington in 2000 against a published `TEICB` total of 546,496, a factor of
-4.10. The original notebook did exactly this. Use published totals.
+4.17. The original notebook did exactly this. Use published totals.
 Cover the data status flags, since SEDS is partly modelled rather than metered,
 which matters for an M&V audience trained to ask where a number came from.
 Choose the outcome and justify it: industrial electricity `ESICB` falls 45.4%
@@ -220,7 +220,7 @@ If a second case other than I-937 is preferred:
 
 1. **Spillover into the donor pool.** Section 2. The main event.
 2. **Anticipation.** 2000 is already partially treated at -10.4%.
-3. **Double counting SEDS components.** Verified at 4.10x.
+3. **Double counting SEDS components.** Verified at 4.17x.
 4. **Outcome definition** changes the headline from -45% to -22%.
 5. **SEDS is partly modelled**, not metered. Say so.
 6. **Concurrent recession.** 2001 was a national recession. The donor pool
