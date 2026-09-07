@@ -1,0 +1,34 @@
+# Notebook sequence
+
+The argument, in order. Each notebook answers one question and hands one thing
+to the next.
+
+| # | Notebook | Question it answers | Produces |
+|---|---|---|---|
+| 00 | `00_problem_definition` | What are we measuring, over what periods, and against what baseline? | The M&V frame (IPMVP Option C), the period diagram, the estimand in words, the constants in `config.py` |
+| 01 | `01_data_and_traps` | What is in SEDS, and how does it mislead? | The panel; the double-counting demonstration; the outcome choice; weather and economic covariates |
+| 02 | `02_naive_baselines` | What do the standard single-unit methods report? | Pre versus post difference; an ASHRAE Guideline 14 regression baseline with CV(RMSE) and NMBE. Both wrong on purpose |
+| 03 | `03_donor_pool` | Which states may build the counterfactual? | The spillover argument, and the measured bias from a contaminated pool |
+| 04 | `04_did_and_event_study` | Do the pre-trends support a panel estimator, and when did the effect start? | Two-way fixed effects DiD; an event study that dates the 2000 anticipation |
+| 05 | `05_synthetic_control` | What is the effect, and how confident can we be? | The headline estimate; placebo in space and time; RMSPE ratio; leave-one-out |
+| 06 | `06_model_comparison` | Does the answer depend on the estimator or on the design? | Eight estimators, one table, with the donor pool varied alongside |
+| 07 | `07_second_case` | Does the method work when the effect is small? | Initiative 937 as a real efficiency policy; the portable M&V checklist |
+
+## Working order
+
+Build `00` through `03` before any estimate is produced. The donor pool
+decision in `03` determines the headline, so it is settled and recorded
+(ADR-0003) before `05` runs. `06` is the payoff and should not be started until
+`05`'s single specification is trustworthy.
+
+`07` is a genuinely different test: a small effect that may be zero. Expect and
+publish a null if that is what it says.
+
+## Definition of done
+
+- [ ] All notebooks run top to bottom from a fresh kernel
+- [ ] Every number in the README written by a notebook, not typed
+- [ ] Treatment date, donor pool and outcome fixed by ADR before first estimate
+- [ ] Placebo inference reported alongside every point estimate
+- [ ] Both outcome series carried through, not just the flattering one
+- [ ] The portable checklist stands alone and is readable without the repo

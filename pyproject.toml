@@ -1,0 +1,56 @@
+[project]
+name = "mvbaseline"
+version = "0.1.0"
+description = "Counterfactual baselines for measurement and verification: what did the 2001 aluminum shutdown actually avoid?"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=2.0",
+    "pyarrow>=17",
+    "scikit-learn>=1.5",
+    "statsmodels>=0.14",
+    "matplotlib>=3.9",
+    "requests>=2.32",
+    "openpyxl>=3.1",
+]
+
+[project.scripts]
+mvbaseline = "mvbaseline.cli:main"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.6",
+    "pytest>=8.3",
+    "jupyterlab>=4.2",
+    "ipykernel>=6.29",
+    "jupytext>=1.16",
+    "nbstripout>=0.7",
+    "papermill>=2.6",
+    "nbconvert>=7.16",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mvbaseline"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PD", "NPY", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*.py" = ["E402", "B018"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.jupytext]
+formats = "ipynb,py:percent"
