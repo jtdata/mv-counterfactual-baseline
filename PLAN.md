@@ -143,13 +143,29 @@ Bring in weather (NOAA nCLIMDIV heating and cooling degree days by state),
 BEA state GDP by industry, and BLS manufacturing employment as predictors.
 
 ### 02 The naive baselines, wrong on purpose
-Two strawmen, in the spirit of `01_naive_baseline`.
-First, simple pre versus post difference in means. Second, an ASHRAE
-Guideline 14 style regression baseline: consumption against heating and cooling
-degree days and a time trend, fit on the baseline period, projected forward.
-Report CV(RMSE) and NMBE so it passes or fails on M&V's own terms. Then show
-why a single-unit baseline cannot separate the intervention from the 2001
-recession, and why that is not a small problem.
+Two strawmen: a pre versus post difference in means, and an ASHRAE
+Guideline 14 style regression baseline fitted on the baseline period and
+projected into the reporting period. Report CV(RMSE) and NMBE so each is
+judged on M&V's own terms.
+
+The finding, measured on the real panel, is sharper than "single-unit
+baselines are noisy". Washington's trend baseline achieves **CV(RMSE) of
+8.8%, comfortably inside Guideline 14's 15% guidance**, and reports 49.1%
+avoided energy. It passes.
+
+Then run the identical procedure on all 39 untreated donors, where the true
+effect is zero by construction. It reports a **median of 12.5% avoided energy**
+for states where nothing happened, more than 20% for nine of them, and **34 of
+the 39 baselines also pass CV(RMSE) below 15%**.
+
+That is the point of the notebook, and it is a genuine result for an M&V
+audience rather than a strawman: **Guideline 14's fit statistics validate the
+baseline model's fit to the baseline period. They say nothing about whether
+the savings estimate is unbiased.** A trend fitted through 1970 to 1999 keeps
+extrapolating growth into a decade when US industrial electricity was
+declining, so the projection over-predicts and the gap is booked as savings.
+Washington sits at the 100th percentile of that distribution, which is
+reassuring about the direction, and does not rescue the method.
 
 ### 03 The donor pool and the spillover problem
 The centrepiece from section 2. Build the donor pool. Fit an unrestricted
@@ -160,11 +176,60 @@ Pre-register the exclusion rule and justify it from the smelter list, not from
 which pool gives the nicer answer.
 
 ### 04 Difference-in-differences and the event study
-Two-way fixed effects DiD as the simplest panel estimator. Test parallel
-trends honestly rather than asserting them. Then an event study with leads and
-lags, which detects the 2000 anticipation directly and shows whether the effect
-persists or decays. Cover the modern DiD critique briefly, since staggered
-adoption is not an issue here with one treated unit but a reader will wonder.
+
+**Open with the one-comparison-state DiD, because it is the argument for
+everything that follows.** The instinctive move is to find the state that most
+resembles Washington and difference against it. Do that, and then show what it
+costs.
+
+*Every donor, one at a time.* Compute the two-period DiD against each of the 39
+donors separately and plot the distribution. Measured on the real panel, the
+choice of comparator moves the answer across a **77.8 point range**: -76.3% at
+one end, +1.5% at the other, median -48.5%. Equal-weighting all donors gives
+-49.1%. That spread is the motivation for weighting a donor pool rather than
+picking from it, and it makes the synthetic control machinery legible instead
+of magical. Drop the fitted SCM estimate onto the distribution as a vertical
+line: near the middle is reassuring, in the tail needs explaining.
+
+*Match quality helps, and the bias has a direction.* The ten best-matched
+donors span 28.3 points around a median of -45.5%; the ten worst span 56.8
+points around -60.2%. The correlation between poor pre-fit and larger absolute
+effect is 0.46, so bad comparators systematically overstate. That is a
+checkable property of the method, worth stating and testing.
+
+*The matching criterion is itself a researcher degree of freedom.* Four
+defensible criteria pick four different states and four different answers:
+
+| Criterion | Picks | Runner-up | Resulting DiD |
+|---|---|---|---|
+| RMSE of de-meaned log pre-trends | MA | IL | -46.6% |
+| Level distance | MI | IL | -37.0% |
+| Growth-rate correlation | MN | PA | -49.4% |
+| Covariate distance (structure, size, trend) | KY | TN | -55.0% |
+
+An 18 point spread from nothing but the choice of similarity metric, before
+any modelling decision is made. Note which state the growth-rate criterion
+selects: **Minnesota, which fell 28% in 2001 on its own account** (notebook
+`01`). Its pre-treatment trend is parallel to Washington's and its post-period
+behaviour is contaminated, which is precisely the failure a single comparator
+cannot detect and a weighted pool with placebo inference can.
+
+State the distinction that matters here explicitly, because the two look alike
+and one is fatal: matching on **pre-treatment** outcomes is legitimate and is
+what synthetic control does; screening donors on **post-treatment** outcomes is
+selecting on the dependent variable and manufactures the result. Notebook `01`
+makes the second half of that argument; this is where the first half lands.
+
+*Then the conventional panel work.* Two-way fixed effects DiD across the full
+pool. Test parallel trends rather than asserting them. Then an event study with
+leads and lags, which dates the 2000 anticipation directly and shows whether
+the effect persists or decays, and which recovers the dynamics the two-period
+DiD throws away by collapsing 30 pre years and 10 post years into two means.
+Cover the modern DiD critique briefly, since staggered adoption is not an issue
+with one treated unit but a reader will wonder.
+
+With one donor there is no inference worth printing: two units, no clustering.
+Permutation is the only honest route, the same as for the synthetic control.
 
 ### 05 Synthetic control, done properly
 Fit with multiple predictors and several pre-period outcome lags, not the
