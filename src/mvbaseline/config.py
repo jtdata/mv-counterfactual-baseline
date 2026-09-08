@@ -77,3 +77,12 @@ OUTCOME_MSN = "ESICB"
 #: Secondary outcome, carried alongside so the headline is not an artefact of
 #: one series choice. Total industrial energy, all fuels.
 SECONDARY_OUTCOME_MSN = "TEICB"
+
+#: Candidate routine-adjustment variable: commercial sector electricity. Not an
+#: outcome. It is carried in the panel so notebook `02` can test whether
+#: adjusting the baseline for general economic activity removes the drift that
+#: a bare time trend suffers. Commercial load is chosen because the smelters do
+#: not drive it, which is the property a routine adjustment needs and which
+#: total industrial output would not have: adjusting for industrial output
+#: would adjust away the intervention itself.
+ACTIVITY_PROXY_MSN = "ESCCB"

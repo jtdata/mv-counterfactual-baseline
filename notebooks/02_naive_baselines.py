@@ -22,8 +22,10 @@
 # **Consumes:** `data/processed/panel.parquet`, written by `01_data_and_traps`.
 #
 # **Produces:** Two deliberately flawed estimates of avoided energy use, the
-# ASHRAE Guideline 14 fit statistics that fail to catch either of them, and the
-# placebo distribution that shows why. Charts in `reports/figures/`.
+# ASHRAE Guideline 14 fit statistics that fail to catch either of them, the
+# placebo distribution that shows why, a test of whether a routine adjustment
+# repairs them, and the bottom-up engineering non-routine adjustment that every
+# later estimate has to be reconciled against. Charts in `reports/figures/`.
 #
 # **Runtime:** Under a minute.
 #
@@ -54,11 +56,17 @@ from mvbaseline.baselines import (
     trend_baseline,
 )
 from mvbaseline.config import (
+    ACTIVITY_PROXY_MSN,
     OUTCOME_MSN,
     PATHS,
     REPORTING_END,
     REPORTING_START,
     TREATMENT_YEAR,
+)
+from mvbaseline.engineering import (
+    SPECIFIC_ENERGY_KWH_PER_TONNE,
+    WASHINGTON_SMELTERS,
+    engineering_nra,
 )
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
@@ -322,6 +330,182 @@ fig.savefig(PATHS.figures / "naive_national_drift.png", dpi=200)
 # fig
 
 # %% [markdown]
+# ## Could a routine adjustment fix this?
+#
+# The obvious objection, and a good one. IPMVP's routine adjustments are not
+# restricted to weather. They cover any independent variable expected to vary
+# that can be measured and modelled, and the protocol names occupancy,
+# operating hours and **production volume** explicitly. Regressing industrial
+# energy on output is ordinary industrial M&V, and energy intensity
+# normalisation is exactly that.
+#
+# So: add an activity variable to the baseline and the recession should net
+# out. The panel carries commercial sector electricity for this test.
+#
+# Note carefully which variable is used and why. Adjusting for *industrial*
+# output would be the intuitive move and is the wrong one, because the smelters
+# closing **is** a reduction in industrial output. Adjusting for it would
+# adjust away the intervention and return roughly zero savings by construction.
+# In causal terms that is conditioning on a variable the treatment caused.
+# Commercial load is used instead because the smelters do not drive it.
+
+# %%
+activity = panel[panel["msn"] == ACTIVITY_PROXY_MSN].pivot_table(
+    index="year", columns="state", values="value"
+)
+
+
+def adjusted_baseline(state: str, use_trend: bool, use_activity: bool) -> tuple[float, float]:
+    """Ordinary least squares baseline with the chosen regressors.
+
+    Returns `(avoided percent, baseline CV(RMSE))`.
+    """
+    columns_pre = [np.ones(len(pre))]
+    columns_post = [np.ones(len(post))]
+    if use_trend:
+        columns_pre.append(np.asarray(pre, float))
+        columns_post.append(np.asarray(post, float))
+    if use_activity:
+        columns_pre.append(activity.loc[pre, state].to_numpy(float))
+        columns_post.append(activity.loc[post, state].to_numpy(float))
+
+    design_pre, design_post = np.column_stack(columns_pre), np.column_stack(columns_post)
+    y_pre = wide.loc[pre, state].to_numpy(float)
+    y_post = wide.loc[post, state].to_numpy(float)
+
+    coefficients, *_ = np.linalg.lstsq(design_pre, y_pre, rcond=None)
+    residuals = y_pre - design_pre @ coefficients
+    cv_rmse = float(
+        np.sqrt((residuals**2).sum() / (len(y_pre) - design_pre.shape[1])) / y_pre.mean() * 100
+    )
+    projected = design_post @ coefficients
+    return float((projected - y_post).sum() / projected.sum() * 100), cv_rmse
+
+
+specifications = {
+    "trend only": (True, False),
+    "activity only": (False, True),
+    "trend + activity": (True, True),
+}
+
+comparison = pd.DataFrame(
+    [
+        {
+            "baseline model": name,
+            "WA avoided": adjusted_baseline("WA", *flags)[0],
+            "WA CV(RMSE)": adjusted_baseline("WA", *flags)[1],
+            "placebo median": np.median([adjusted_baseline(s, *flags)[0] for s in donors]),
+            "placebo mean |error|": np.mean([abs(adjusted_baseline(s, *flags)[0]) for s in donors]),
+        }
+        for name, flags in specifications.items()
+    ]
+).set_index("baseline model")
+comparison.round(1)
+
+# %% [markdown]
+# The adjustment barely moves anything. The placebo median falls from about
+# 12.5% to about 11.7%, and the activity-only specification is worse on mean
+# absolute error than the trend it replaced. Washington's own estimate shifts
+# by a couple of points.
+#
+# The reason is visible in one number.
+
+# %%
+wa_activity = activity["WA"]
+print(
+    f"WA commercial electricity, {TREATMENT_YEAR}: {(wa_activity[TREATMENT_YEAR] / wa_activity[TREATMENT_YEAR - 1] - 1) * 100:+.1f}%"
+)
+print(
+    f"WA industrial electricity, {TREATMENT_YEAR}: {(wide.loc[TREATMENT_YEAR, 'WA'] / wide.loc[TREATMENT_YEAR - 1, 'WA'] - 1) * 100:+.1f}%"
+)
+
+# %% [markdown]
+# The commercial sector barely registered 2001 while industry fell by almost
+# half. A routine adjustment only helps if the adjustment variable actually
+# tracks the confounder, and this one does not.
+#
+# A better proxy, real manufacturing output from the national accounts, would
+# track it more closely and would then run straight into the structural problem
+# above: the closer a variable gets to measuring industrial activity, the more
+# of the treatment it absorbs. The usable version is output in sectors the
+# intervention did not touch, which requires deciding which sectors those are,
+# on a mechanism argument, before looking at the answer. That is the donor pool
+# problem from notebook `01` wearing different clothes.
+#
+# Routine adjustment is not the tool for this job.
+
+# %% [markdown]
+# ## What IPMVP would actually do here
+#
+# A smelter permanently closing is not a routine variation at all. It is a
+# change in a **static factor**, which IPMVP handles with a **non-routine
+# adjustment**, and standard practice computes those by engineering calculation
+# rather than by regression: capacity times specific energy consumption.
+#
+# That gives a *deemed* estimate to set against the *measured* ones this
+# project will produce. It is the only number here that depends on no donor
+# pool, no trend extrapolation and no assumption about what Washington would
+# otherwise have done. `mvbaseline.engineering` carries the inventory, each
+# capacity with its source, and reports a range rather than a point because
+# every input is an assumption.
+
+# %%
+inventory = pd.DataFrame(
+    [
+        {"plant": s.name, "city": s.city, "capacity (tonnes)": round(s.capacity_tonnes)}
+        for s in WASHINGTON_SMELTERS
+    ]
+).set_index("plant")
+inventory
+
+# %%
+deemed = engineering_nra()
+low_kwh, high_kwh = SPECIFIC_ENERGY_KWH_PER_TONNE
+print(f"total capacity:        {deemed.capacity_tonnes:,.0f} tonnes per year")
+print(f"specific energy range: {low_kwh:,.0f} to {high_kwh:,.0f} kWh per tonne")
+print(
+    f"deemed annual load:    {deemed.low_billion_btu:,.0f} to {deemed.high_billion_btu:,.0f} billion Btu"
+)
+
+# %% [markdown]
+# Set that against the observed falls. Three comparisons, because which pair of
+# years is chosen changes the answer materially and picking one quietly would
+# be exactly the sort of move this project exists to avoid.
+
+# %%
+cross_check = []
+for start, end in ((2000, 2001), (1999, 2001), (1999, 2002)):
+    observed = float(wide.loc[start, "WA"] - wide.loc[end, "WA"])
+    low, high = deemed.share_of(observed)
+    cross_check.append(
+        {
+            "comparison": f"{start} to {end}",
+            "observed fall (billion Btu)": round(observed),
+            "explained by smelters, low": f"{low:.0f}%",
+            "explained by smelters, high": f"{high:.0f}%",
+        }
+    )
+pd.DataFrame(cross_check).set_index("comparison")
+
+# %% [markdown]
+# The engineering estimate accounts for essentially all of the single-year
+# 2001 fall, and between roughly three fifths and three quarters of the
+# peak-to-trough decline from 1999 to 2002.
+#
+# Both halves of that matter. The upper end of the first row exceeding 100%
+# says the smelters cannot all have been running at nameplate through 2000,
+# which is consistent with curtailment already being under way that year and
+# with the 10% fall notebook `00` treats as anticipation. The third row says a
+# meaningful share of the peak-to-trough decline was **not** smelters, which
+# puts a ceiling on what any statistical estimate should be allowed to
+# attribute to the intervention.
+#
+# That is a real constraint arriving from outside the statistical machinery,
+# and it is available before any counterfactual is fitted. When notebooks `05`
+# and `06` produce their estimates, this range is what they have to be
+# reconciled against.
+
+# %% [markdown]
 # ## What survives
 #
 # Washington sits at the top of the placebo distribution, which is genuinely
@@ -365,8 +549,21 @@ naive_estimates.to_frame()
 # unbiased counterfactual, and here it does not, because the national trend
 # broke at almost exactly the moment the study wants to measure.
 #
-# The three naive numbers in the table above span a wide range, and there is
-# nothing internal to the method that says which is closest to the truth.
+# Adding a routine adjustment does not repair it. Commercial electricity moved
+# 1.8% in 2001 against industry's 45%, so it carries almost none of the
+# confounder, and the placebo median barely shifts. The variable that would
+# track the confounder properly is industrial output, and adjusting for that
+# would absorb the intervention itself. Routine adjustment is the wrong
+# instrument for a change in a static factor.
+#
+# The right instrument, in IPMVP's own terms, is a non-routine adjustment
+# computed from engineering. Washington's six smelters carried roughly 1.07
+# million tonnes of capacity, implying 47,000 to 62,000 billion Btu a year.
+# That accounts for essentially all of the single-year 2001 fall and between
+# three fifths and three quarters of the 1999 to 2002 decline, which puts a
+# ceiling on how much any statistical estimate should attribute to the
+# intervention. It is the one number in this project that depends on no donor
+# pool and no counterfactual.
 #
 # **Next:** `03_donor_pool` builds the comparison group that these methods
 # lack, and confronts the problem that the states most similar to Washington

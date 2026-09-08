@@ -50,6 +50,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from mvbaseline.config import (
+    ACTIVITY_PROXY_MSN,
     BASELINE_START,
     CONTAMINATED_DONORS,
     OUTCOME_MSN,
@@ -390,10 +391,24 @@ fig.savefig(PATHS.figures / "donor_screening.png", dpi=200)
 # Both outcome series, the registered donor pool plus Washington, over the full
 # study window. Every later notebook reads this file rather than rebuilding it,
 # so there is one definition of the panel in the project.
+#
+# A third series rides along, and it is not an outcome. Commercial sector
+# electricity is a candidate **routine adjustment** variable: notebook `02`
+# uses it to test whether adjusting the baseline for general economic activity
+# removes the drift a bare time trend suffers. Commercial load is the right
+# shape for that job precisely because the smelters do not drive it. Industrial
+# output would be the more obvious proxy and is the wrong one, because
+# adjusting for it would adjust away the intervention.
 
 # %%
+activity = select_series(seds, ACTIVITY_PROXY_MSN)
+
 both = []
-for code, frame in ((OUTCOME_MSN, primary), (SECONDARY_OUTCOME_MSN, secondary)):
+for code, frame in (
+    (OUTCOME_MSN, primary),
+    (SECONDARY_OUTCOME_MSN, secondary),
+    (ACTIVITY_PROXY_MSN, activity),
+):
     part = balanced_panel(frame, units, years).assign(msn=code)
     both.append(part)
 analysis_panel = pd.concat(both, ignore_index=True)[["msn", "state", "year", "value"]]
