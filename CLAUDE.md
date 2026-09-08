@@ -85,3 +85,23 @@ uv run jupytext --sync notebooks/*.ipynb
   "normalised savings" are used interchangeably, and data scientists who have
   never met either term.
 - No em-dash characters anywhere, per the workspace standing order.
+
+## Restart the kernel after `src/` changes
+
+Python caches imported modules, so a running Jupyter kernel keeps serving the
+copy of `mvbaseline` it first imported. Adding a constant or a function to
+`src/` and re-running the cell gives `ImportError: cannot import name ...`
+from the correct file path, which reads like a missing definition and is not
+one.
+
+Kernel, then Restart Kernel and Run All Cells. To confirm the package itself is
+fine rather than the kernel, run the notebook headlessly, which always uses a
+fresh kernel:
+
+```powershell
+uv run papermill notebooks\01_data_and_traps.ipynb reports\executed\check.ipynb
+```
+
+The notebooks deliberately do not carry `%autoreload`. They are published
+artefacts and `docs/standards/notebooks.md` requires them to run top to bottom
+in a fresh kernel, which is the state papermill and the site build use.
