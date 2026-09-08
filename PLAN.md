@@ -62,18 +62,49 @@ The Western energy crisis hit California, Oregon, Washington and Montana
 together. Columbia Falls Aluminum in Montana and the Oregon smelters at
 Troutdale and The Dalles curtailed in the same months as the Washington plants.
 
-So the states that look most similar to Washington, and which any
-distance-minimising algorithm will happily weight most heavily, are the states
-that were also treated. The synthetic control absorbs the treatment into the
-counterfactual and the estimated effect shrinks toward zero. The naive answer
-is not merely noisy, it is biased in a specific and predictable direction.
-
-The project should show this quantitatively: fit once with an unrestricted
-donor pool, once with the contaminated states removed, and report both.
+So the states that look most similar to Washington are the states that were
+also treated. Where the algorithm weights them, the synthetic control absorbs
+the treatment into its own counterfactual and the estimated effect shrinks
+toward zero.
 
 Minimum exclusions: OR, MT, CA, ID, and any other state hosting a primary
 aluminum smelter in 2000. Consider excluding the whole WECC interconnection and
-justify whichever line is drawn.
+justify whichever line is drawn. Settled in ADR-0003 before any estimate
+existed.
+
+**Measured in notebook `03`, and it did not land where this section predicted.**
+Recorded here so the plan and the result do not diverge:
+
+- Under the registered level-matching specification the optimiser does **not**
+  reach for the contaminated neighbours. Oregon, Montana and Idaho take zero
+  weight even when offered. Returned to the pool one at a time, nine of the ten
+  excluded states improve baseline fit by nothing measurable. They are
+  redundant, not attractive, because 39 donors fitted on 30 annual observations
+  already span what they would add.
+- The tempting explanation, that the simplex constraint rules out states far
+  below Washington's level, is wrong. Maryland is Oregon's size and carries the
+  second largest weight. Small donors get paired with large ones.
+- The full exclusion is worth 1.7 points on `ESICB`, all of it California.
+- Index each state to its own baseline mean and the rule binds hard: the
+  excluded states take 41% of the counterfactual, Montana the largest single
+  share, and the exclusion is worth 4.3 points on `ESICB` and 15.2 on `TEICB`.
+  The contamination risk travels through the choice of matching metric.
+- Montana lost 48.7% of its industrial electricity in 2001 against Washington's
+  45.4%. On this outcome it is more treated than the treated unit.
+- The rule missed Minnesota, down 28.0% in 2001 for unrelated reasons, sitting
+  in the permitted pool with 19% of the weight and biasing the estimate toward
+  zero. Not excluded after the fact, because that would forfeit the point of
+  pre-registering.
+- The contaminated pool fits the baseline period better under both metrics, as
+  ADR-0003 warned.
+
+**The larger finding was not planned at all.** With more donors than baseline
+years the weights are not identified. Removing Maryland costs 2.1% of baseline
+fit and moves the headline 8.5 points; the leave-one-out range spans nearly
+twelve points. That is wider than any donor-pool decision. It is the strongest
+argument in the project for placebo inference, and it reframes the
+centrepiece: the donor pool matters, but through non-identification at least as
+much as through spillover.
 
 ## 3. Frame the whole thing as M&V, because that is the differentiator
 
@@ -168,68 +199,111 @@ Washington sits at the 100th percentile of that distribution, which is
 reassuring about the direction, and does not rescue the method.
 
 ### 03 The donor pool and the spillover problem
-The centrepiece from section 2. Build the donor pool. Fit an unrestricted
-synthetic control and inspect the weights, which should load on exactly the
-contaminated neighbours. Quantify the bias by refitting with exclusions.
-Draw the parallel to spillover and net-to-gross in programme evaluation.
-Pre-register the exclusion rule and justify it from the smelter list, not from
-which pool gives the nicer answer.
+**Written. See section 2 for what it found, which is not what was planned.**
+
+As built: state the no-interference assumption and map it onto spillover, free
+ridership and net-to-gross in programme evaluation. Demonstrate the failure on
+a three-unit toy panel where the contaminated pool reports zero effect on a
+perfect baseline fit. Fit the first real synthetic control on the registered
+pool. Compare three pools under level matching, then repeat under scale-free
+matching, and report that the rule is nearly free under one and worth four
+points under the other. Measure the marginal value of each excluded state to
+show the near neighbours are redundant rather than attractive. Establish
+non-identification from the donor-to-year ratio and the leave-one-out spread.
+Carry both outcome series. Reconcile against notebook `02`'s engineering
+non-routine adjustment.
+
+Figures: the treated-versus-synthetic path with the gap panel, the
+fit-cost-versus-answer-shift scatter, and the level-versus-scale-free bias
+comparison.
 
 ### 04 Difference-in-differences and the event study
+**Written. The numbers below are the computed ones and supersede the estimates
+this section previously carried, which came from an ad-hoc pass before the
+`mvbaseline.did` module existed.**
 
-**Open with the one-comparison-state DiD, because it is the argument for
-everything that follows.** The instinctive move is to find the state that most
-resembles Washington and difference against it. Do that, and then show what it
-costs.
+*Every donor, one at a time.* The two-period DiD against each of the 39
+permitted donors separately spans **71.0 points**: 0.9% against New York,
+71.9% against Alaska, median 47.7%, middle half 37.9% to 55.5%. The synthetic
+control's 38.3% sits at the 26th percentile, so 29 of 39 single comparators
+report a larger effect than the weighted counterfactual does.
 
-*Every donor, one at a time.* Compute the two-period DiD against each of the 39
-donors separately and plot the distribution. Measured on the real panel, the
-choice of comparator moves the answer across a **77.8 point range**: -76.3% at
-one end, +1.5% at the other, median -48.5%. Equal-weighting all donors gives
--49.1%. That spread is the motivation for weighting a donor pool rather than
-picking from it, and it makes the synthetic control machinery legible instead
-of magical. Drop the fitted SCM estimate onto the distribution as a vertical
-line: near the middle is reassuring, in the tail needs explaining.
+*The matching criterion is a researcher degree of freedom.* Four defensible
+criteria pick four different states:
 
-*Match quality helps, and the bias has a direction.* The ten best-matched
-donors span 28.3 points around a median of -45.5%; the ten worst span 56.8
-points around -60.2%. The correlation between poor pre-fit and larger absolute
-effect is 0.46, so bad comparators systematically overstate. That is a
-checkable property of the method, worth stating and testing.
+| Criterion | Picks | Its answer | Runner-up | Runner-up answer |
+|---|---|---|---|---|
+| RMSE of de-meaned log pre-trends | MA | 47.7% | IL | 47.1% |
+| Level distance | IN | 55.5% | MI | 37.0% |
+| Growth-rate correlation | MN | 46.2% | WV | 45.9% |
+| Covariate distance (level, trend, industrial share) | KY | 54.1% | TN | 30.3% |
 
-*The matching criterion is itself a researcher degree of freedom.* Four
-defensible criteria pick four different states and four different answers:
+A 9.3 point spread across criteria, which is the expected finding and the
+smaller half. **The within-criterion gap is larger:** on covariate distance the
+best and second-best matches differ by 23.8 points, and on level distance by
+18.6. Nothing distinguishes Kentucky from Tennessee as a comparator except the
+order they came out of a distance calculation.
 
-| Criterion | Picks | Runner-up | Resulting DiD |
-|---|---|---|---|
-| RMSE of de-meaned log pre-trends | MA | IL | -46.6% |
-| Level distance | MI | IL | -37.0% |
-| Growth-rate correlation | MN | PA | -49.4% |
-| Covariate distance (structure, size, trend) | KY | TN | -55.0% |
+Note that the growth-rate criterion selects **Minnesota, which fell 28% in 2001
+on its own account** (notebook `01`), and which notebook `03` found carrying
+19% of the synthetic control's weight. A single comparator cannot detect that;
+a weighted pool with placebo inference can.
 
-An 18 point spread from nothing but the choice of similarity metric, before
-any modelling decision is made. Note which state the growth-rate criterion
-selects: **Minnesota, which fell 28% in 2001 on its own account** (notebook
-`01`). Its pre-treatment trend is parallel to Washington's and its post-period
-behaviour is contaminated, which is precisely the failure a single comparator
-cannot detect and a weighted pool with placebo inference can.
+*Match quality helps, with a direction.* The 10 best-matched donors have a
+median of 45.7% and span 27.1 points; the 10 worst have a median of 57.8% and
+span 39.1. The correlation between poor baseline fit and a larger estimate is
+0.43, so badly matched comparators systematically overstate.
 
-State the distinction that matters here explicitly, because the two look alike
-and one is fatal: matching on **pre-treatment** outcomes is legitimate and is
-what synthetic control does; screening donors on **post-treatment** outcomes is
-selecting on the dependent variable and manufactures the result. Notebook `01`
-makes the second half of that argument; this is where the first half lands.
+*State the distinction explicitly.* Matching on **pre-treatment** outcomes is
+legitimate and is what synthetic control does. Screening donors on
+**post-treatment** outcomes is selecting on the dependent variable. Enforced in
+code: `matching_scores` never receives the reporting period, and a test
+multiplies the post-period by a hundred and asserts the scores do not move.
 
-*Then the conventional panel work.* Two-way fixed effects DiD across the full
-pool. Test parallel trends rather than asserting them. Then an event study with
-leads and lags, which dates the 2000 anticipation directly and shows whether
-the effect persists or decays, and which recovers the dynamics the two-period
-DiD throws away by collapsing 30 pre years and 10 post years into two means.
-Cover the modern DiD critique briefly, since staggered adoption is not an issue
-with one treated unit but a reader will wonder.
+*Then the panel work, and what it turns out to be.* Two-way fixed effects on
+log outcome across all 39 gives **49.1%**, and it is *exactly* the unweighted
+mean of the 39 pairwise estimates, identical to ten decimal places, which
+`tests/test_did.py` asserts. The regression is an averaging device, not a
+source of new information, and it weights Alaska the same as Pennsylvania.
+Fitted with explicit dummies and `lstsq` rather than a library, so the
+mechanism is visible; no new dependency.
 
-With one donor there is no inference worth printing: two units, no clustering.
-Permutation is the only honest route, the same as for the synthetic control.
+*The design fails its own testable assumption.* Washington drifts downward
+against the donor average at **0.93 log points a year** across the whole
+baseline, cumulating to 28 log points over thirty years, r-squared 0.50.
+Parallel trends does not hold and the violation inflates the estimate.
+Removing the drift moves the panel estimate from 49.1% to **38.1%**, against
+the synthetic control's 38.3%.
+
+**Do not oversell that convergence.** It holds on `ESICB` and breaks on
+`TEICB`, where the drift-adjusted estimate is 18.9% against the synthetic
+control's 31.3%, a 12.4 point disagreement in which the adjustment overshoots.
+A linear drift extrapolated 21 years from the baseline midpoint is a strong
+assumption and it is doing more work on the noisier series. What survives both
+outcomes is the pre-trend and its direction, not the landing point.
+
+*The event study, with permutation bands.* Per-year log gap to the donor
+average, normalised to 1999, with the identical study run treating each of the
+39 donors as if treated to give a 5th to 95th percentile band. Findings:
+
+- 2000 is already 12.1% down and ranks first of forty, vindicating ADR-0002.
+  But Washington also leaves the band in 1996 and 1997, ranking third and
+  second, so band exit alone is not a marker of treatment. The case for
+  withholding 2000 rests on the rank plus the documented history plus what
+  follows it.
+- The effect is not a step. It troughs at 59.5% below the donor average in
+  2002, then recovers.
+- By 2010 the gap is 27.1% and the rank is sixth of forty, back inside the
+  band. The saving decayed substantially, which is a **persistence** finding
+  and annual data can speak to it directly.
+
+*Modern DiD literature.* Goodman-Bacon, Callaway and Sant'Anna, and Sun and
+Abraham all address staggered adoption. With one treated unit and one adoption
+date there are no forbidden comparisons, so none of it applies. Say so briefly
+and move on.
+
+No standard errors anywhere. One treated unit means there is nothing to cluster
+on, and permutation is the only honest route.
 
 ### 05 Synthetic control, done properly
 Fit with multiple predictors and several pre-period outcome lags, not the

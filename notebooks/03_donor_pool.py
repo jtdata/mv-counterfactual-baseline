@@ -619,7 +619,7 @@ sensitivity.sort_values(f"own {TREATMENT_YEAR} change, %")
 # reporting that Minnesota slipped through rather than quietly adding it to the
 # exclusion list now that the estimate is known. Changing the rule after seeing
 # the answer would forfeit everything the rule was for.
-
+#
 # ## The second outcome
 #
 # The repo carries both outcome series everywhere, because they disagree by
