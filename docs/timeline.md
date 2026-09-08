@@ -8,7 +8,7 @@ to the next.
 | 00 | `00_problem_definition` | What are we measuring, over what periods, and against what baseline? | The M&V frame (IPMVP Option C), the period diagram, the estimand in words, the constants in `config.py` |
 | 01 | `01_data_and_traps` | What is in SEDS, and how does it mislead? | The analysis panel at `data/processed/panel.parquet`; the double-counting demonstration; the outcome choice; the donor-screening evidence `03` argues from |
 | 02 | `02_naive_baselines` | What do the standard single-unit methods report? | Pre versus post difference; an ASHRAE Guideline 14 regression baseline with CV(RMSE) and NMBE. Both wrong on purpose |
-| 03 | `03_donor_pool` | Which states may build the counterfactual? | The spillover argument, and the measured bias from a contaminated pool |
+| 03 | `03_donor_pool` | Which states may build the counterfactual? | The spillover argument; the first synthetic control; the measured bias from a contaminated pool under two matching metrics; the leave-one-out evidence that 39 donors on 30 baseline years leaves the weights unidentified |
 | 04 | `04_did_and_event_study` | Do the pre-trends support a panel estimator, and when did the effect start? | Two-way fixed effects DiD; an event study that dates the 2000 anticipation |
 | 05 | `05_synthetic_control` | What is the effect, and how confident can we be? | The headline estimate; placebo in space and time; RMSPE ratio; leave-one-out |
 | 06 | `06_model_comparison` | Does the answer depend on the estimator or on the design? | Eight estimators, one table, with the donor pool varied alongside |

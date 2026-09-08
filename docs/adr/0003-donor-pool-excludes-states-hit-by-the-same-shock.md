@@ -77,3 +77,45 @@ confront that directly.
 which case exposure could enter as a continuous covariate rather than a binary
 include or exclude, or if the second case study in `07` needs a different pool
 because its shock has a different geographic footprint.
+
+## Outcome, measured in notebook `03`
+
+Recorded after the fact. The decision above is unchanged and is not revisited
+here; this section exists so the prediction and the result sit in the same
+file.
+
+**The mechanism was right.** Montana lost 48.7% of its industrial electricity
+in 2001 against Washington's 45.4%. On this outcome it is more treated than the
+treated unit, and using it as a control absorbs the effect exactly as argued.
+
+**The prediction about the optimiser was wrong under the registered
+specification.** Oregon, Montana and Idaho receive zero weight even when
+offered. Returned to the pool one at a time, nine of the ten excluded states
+improve the baseline fit by nothing measurable. They are redundant rather than
+attractive: 39 donors fitted on 30 annual observations already span what they
+would add. The full exclusion moves the headline by 1.7 points on `ESICB`, all
+of it California.
+
+**It binds hard under a scale-free match.** Index each state to its own
+baseline mean and the excluded states take 41% of the weight, Montana the
+largest single share, and the exclusion is worth 4.3 points on `ESICB` and 15.2
+on `TEICB`. The contamination risk travels through the choice of matching
+metric, which this ADR did not anticipate.
+
+**The rule also missed one.** Minnesota fell 28.0% in 2001 for reasons
+unrelated to the Western Interconnection, sits in the permitted pool with 19%
+of the weight, and biases the estimate toward zero. A boundary drawn on a
+transmission mechanism cannot catch a coincidence. Minnesota is not being added
+to the exclusion list, because doing so after seeing the estimate would forfeit
+what pre-registration is for.
+
+**The prediction about fit held.** The contaminated pool fits the baseline
+period better under both matching metrics, as this ADR warned it would.
+
+**A larger problem surfaced that this ADR does not address.** Because there are
+more donors than baseline years, the weights are not identified. Removing
+Maryland costs 2.1% of baseline fit and moves the headline 8.5 points, and the
+leave-one-out range spans nearly twelve points. That is wider than any
+donor-pool decision recorded here. It is a specification question for notebook
+`05`, not a donor-pool question, and it is why no estimate ships without
+placebo inference.
