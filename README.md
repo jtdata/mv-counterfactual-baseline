@@ -4,7 +4,8 @@ A measurement and verification study that estimates avoided energy use from a
 known intervention, then measures how much of the answer comes from the
 estimator and how much from decisions made before any estimator runs.
 
-> **Status:** complete through notebook `06`. The design was pre-registered in
+> **Status:** complete. All seven notebooks are written and run. The design
+> was pre-registered in
 > [ADR-0002](docs/adr/0002-treatment-year-and-anticipation.md) through
 > [ADR-0005](docs/adr/0005-predictor-set-for-the-synthetic-control.md) before
 > any estimate existed, and the results below include the places where the
@@ -36,6 +37,33 @@ about 1.07 million tonnes of capacity, implying 47,000 to 62,000 billion Btu a
 year at published specific energy consumption. Two independent calculations
 agreeing within 30% is the firmest evidence in the project, and it came from a
 capacity list and a conversion factor.
+
+## A second case, and a null
+
+Notebook `07` applies the same machinery to **Initiative 937**, Washington's
+Energy Independence Act, whose conservation targets bound qualifying utilities
+from January 2010. The design and the test statistic were both registered
+before that data was opened, in
+[ADR-0007](docs/adr/0007-second-case-design-initiative-937.md) and
+[ADR-0006](docs/adr/0006-test-statistic-registered-before-the-second-case.md).
+
+**It found nothing, and the reason is worth more than the estimate.** The
+synthetic control reports a 3.4% reduction in residential electricity per head.
+The registered test does not reject, at p = 0.304 against a floor of 0.043. And
+backdating the intervention into the 1990s manufactures effects of up to 5.4%,
+larger than the measured one. The first case passed that same check with 38%
+against a 13% floor. Here the estimate sits below the design's own noise, so
+the honest conclusion is that this design could not have detected an effect of
+the size the policy plausibly produced.
+
+The same data supports 19% saved, 3% saved, or 21% added, depending only on how
+a seventeen-year convergence of Washington toward its donor pool is handled.
+That convergence stopped in 2002, eight years before the policy, which the
+notebook establishes by fitting the trend on sub-windows rather than accepting
+the r-squared of 0.96 that a single line through two regimes produces.
+
+Notebook `07` closes with a portable checklist, fifteen items in three phases,
+each of which earned its place by going wrong somewhere in this repo.
 
 ## The intervention
 

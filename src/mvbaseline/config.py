@@ -115,3 +115,72 @@ PREDICTOR_SPEC = (
 #: reproduce the shape of the baseline and not merely its average. Three
 #: decades, split at decade boundaries. See ADR-0005.
 OUTCOME_LAG_WINDOWS = ((1970, 1979), (1980, 1989), (1990, 1999))
+
+
+# ---------------------------------------------------------------------------
+# The second case: Washington Initiative 937, the Energy Independence Act.
+# Registered in ADR-0007 before any estimate for this case existed. The test
+# statistic is registered separately in ADR-0006.
+# ---------------------------------------------------------------------------
+
+#: Year the conservation acquisition targets first bind. Not 2012, which is the
+#: first *renewable* milestone and would place two treated years in the
+#: baseline. See ADR-0007.
+EIA937_TREATMENT_YEAR = 2010
+
+#: Passed November 2006; utilities spent these years identifying and in many
+#: cases acquiring conservation early. Neither cleanly treated nor cleanly
+#: untreated, so they enter neither period.
+EIA937_ANTICIPATION_YEARS = (2007, 2008, 2009)
+
+EIA937_BASELINE_START = 1990
+EIA937_BASELINE_END = 2006
+EIA937_REPORTING_START = 2010
+EIA937_REPORTING_END = 2024
+
+#: States with an energy efficiency resource standard at any point in the
+#: reporting period, so treated by a comparable intervention. Source: ACEEE's
+#: state EERS database. Later adopters (OR 2016, NH and NJ 2018, VA 2020) are
+#: excluded too: a donor treated part way through a fifteen-year window is
+#: worse than one treated throughout, because the contamination is invisible in
+#: any single summary.
+EIA937_CONTAMINATED_DONORS = (
+    "AK",
+    "AZ",
+    "AR",
+    "CA",
+    "CO",
+    "CT",
+    "DE",
+    "HI",
+    "IL",
+    "MD",
+    "MA",
+    "ME",
+    "MI",
+    "MN",
+    "NV",
+    "NH",
+    "NJ",
+    "NM",
+    "NY",
+    "NC",
+    "OR",
+    "PA",
+    "RI",
+    "TX",
+    "VT",
+    "VA",
+    "WI",
+)
+
+#: Primary outcome: residential electricity per capita. Total electricity was
+#: rejected because Washington's industrial series is still recovering from the
+#: first case's treatment throughout this baseline.
+EIA937_OUTCOME_MSN = "ESRCB"
+EIA937_SECONDARY_OUTCOME_MSN = "ESCCB"
+
+#: Denominator for both outcomes. Washington's population grew faster than most
+#: donors, so a level comparison would charge population divergence to the
+#: policy.
+EIA937_PER_CAPITA_MSN = "TPOPP"

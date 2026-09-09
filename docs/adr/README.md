@@ -25,3 +25,4 @@ opened.
 | [0004](0004-outcome-series-and-published-totals.md) | Industrial electricity is the outcome; only published SEDS totals | Accepted | 2026-09-07 |
 | [0005](0005-predictor-set-for-the-synthetic-control.md) | Predictor set from SEDS only, excluding state GDP | Accepted | 2026-09-08 |
 | [0006](0006-test-statistic-registered-before-the-second-case.md) | Test statistic registered before the second case is opened | Accepted | 2026-09-08 |
+| [0007](0007-second-case-design-initiative-937.md) | The design for the second case, Initiative 937 | Accepted | 2026-09-08 |

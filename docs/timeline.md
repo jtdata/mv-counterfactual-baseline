@@ -12,7 +12,7 @@ to the next.
 | 04 | `04_did_and_event_study` | Do the pre-trends support a panel estimator, and when did the effect start? | The 71 point spread across single comparators; four matching criteria that pick four states; two-way fixed effects shown to be the mean of those comparisons; a failed parallel-trends test and the drift-adjusted estimate; an event study with placebo bands that dates the 2000 anticipation and the decay to 2010 |
 | 05 | `05_synthetic_control` | What is the effect, and how confident can we be? | The retained headline estimate; the ADR-0005 predictor specification and the specification test it fails; placebo in space with the permutation p-value; the credibility ladder; placebo in time establishing a noise floor; a result that does not reject on the pre-registered statistic |
 | 06 | `06_model_comparison` | Does the answer depend on the estimator or on the design? | Eight estimators (seven distinct) across six designs; the variance decomposition of the 48-cell grid; the 0.78 correlation between baseline fit and reported effect; every design lever in the project ranked; the engineering ceiling that rejects two methods |
-| 07 | `07_second_case` | Does the method work when the effect is small? | Initiative 937 as a real efficiency policy; the portable M&V checklist |
+| 07 | `07_second_case` | Does the method work when the effect is small? | Initiative 937 as a real efficiency policy, designed in ADR-0007 and tested on the statistic registered in ADR-0006; a null the backdating floor explains; the portable M&V checklist |
 
 External covariates (NOAA degree days, BEA state output, BLS manufacturing
 employment) are deliberately not fetched in `01`. Choosing a predictor set is
@@ -26,8 +26,13 @@ decision in `03` determines the headline, so it is settled and recorded
 (ADR-0003) before `05` runs. `06` is the payoff and should not be started until
 `05`'s single specification is trustworthy.
 
-`07` is a genuinely different test: a small effect that may be zero. Expect and
-publish a null if that is what it says.
+`07` is a genuinely different test: a small effect that may be zero. It came
+back a null and is published as one. Its design is ADR-0007 and its test
+statistic ADR-0006, both written before that data was opened, because notebook
+`05` had found the statistic worth an order of magnitude in the p-value.
+
+All seven notebooks are written. What remains is operational rather than
+analytical: build and publish the site, and push the repository.
 
 ## Definition of done
 

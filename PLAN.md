@@ -449,14 +449,67 @@ extrapolate outside the donor range, and the fit statistic gives no warning.
 Fourth time in this project that a fit statistic has pointed the wrong way.
 
 ### 07 A second case, and the portable checklist
-The aluminum shock is a large, obvious effect. That makes it a good teaching
-case and a weak test of the method. Repeat on a genuine efficiency policy where
-the effect is small and might be zero: **Initiative 937, the Energy
-Independence Act**, passed November 2006, with conservation and renewable
-targets binding on large utilities from 2012. This is real M&V territory,
-utility conservation targets, and an honest null or near-null is a better
-portfolio signal than a second dramatic finding.
-Close with a portable checklist in the same style as `docs/checklist.md`.
+**Written, and it is a null. Registered in ADR-0007 (design) and ADR-0006
+(test statistic), both before the data was opened.**
+
+*This section had the binding date wrong.* It said conservation and renewable
+targets bind "from 2012". 2012 is the first **renewable** milestone.
+Conservation acquisition targets bind from **1 January 2010**, and since the
+outcome is consumption that is the treatment year. Using 2012 would have placed
+two treated years inside the baseline, the same class of error the first case
+had to correct when it started from 1999 instead of 2001.
+
+*Registered design.* Treatment 2010; 2007 to 2009 withheld as anticipation
+(passed November 2006); baseline 1990 to 2006 (17 years); reporting 2010 to
+2024 (15 years). Primary outcome residential electricity per capita, secondary
+commercial, both `ESRCB`/`ESCCB` over `TPOPP`. Total or industrial electricity
+was rejected because Washington's industrial series is still recovering from
+the first case's treatment across this whole baseline.
+
+*Donor pool: 22 states with no efficiency resource standard at any point in the
+reporting period*, excluding 27 that adopted one, from ACEEE's database. This is
+the design's central weakness and ADR-0007 says so: the pool is cleaner on
+policy and dirtier on similarity, and both cannot be had. The 22 are
+concentrated in the South, the Plains and the interior West.
+
+*Result: no detectable effect, on either outcome.*
+
+| | Residential | Commercial |
+|---|---|---|
+| Synthetic control | +3.4% | +5.0% |
+| Signed RMSPE ratio (registered primary) | rank 7/23, p = 0.304 | rank 9/23, p = 0.391 |
+| Largest effect backdating invents | 5.4% | 14.3% |
+
+**The measured effect is smaller than the design's own noise floor.** The first
+case passed the same check with 38% against a 13% floor, roughly three times
+the noise. Here the estimate is below it, so the conclusion is not that the
+effect is small but that this design could not have detected an effect of the
+size I-937 plausibly produced. All four registered statistics agree; the
+closest any comes to significance is 0.217 against a floor of 0.043.
+
+*The methodological result is a forty point range straddling zero.* Two-way
+fixed effects says 19% saved, the synthetic control 3%, and extrapolating the
+baseline trend 21% **added**. What separates them is Washington's convergence
+toward its donor pool: 31% above the donor mean in 1990, crossing below in
+2002.
+
+**And the convergence had already stopped inside the baseline.** Fitted by
+sub-window: 1990 to 2001 gives -2.09 log points a year (r-squared 0.94), 2002
+to 2009 gives +0.03 (r-squared 0.00). The single line through the whole
+baseline has an r-squared of 0.96 and is an artefact of drawing one line
+through two regimes, so the drift-adjusted estimate extrapolates a trend the
+data had abandoned. The only feature that could be the policy is a single 11.6
+log point step into 2010 that rebounds 5.5 the next year and then moves 0.10 a
+year for fourteen years. Biennial conservation targets compound; a
+non-compounding step is not a finding.
+
+*The estimate rests on Idaho*, at 90% of the counterfactual, and Idaho is also
+the most conservative of the 22 possible single comparators (3.6% against a
+median of 19.6%). All 22 report a saving, from 3.6% to 27.4%, which is what a
+convergence pre-trend produces.
+
+*Closes with the portable checklist*, fifteen items in three phases, every one
+of which earned its place by going wrong somewhere in this repo.
 
 ## 5. Candidate alternative or additional events
 
