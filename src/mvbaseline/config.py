@@ -86,3 +86,32 @@ SECONDARY_OUTCOME_MSN = "TEICB"
 #: total industrial output would not have: adjusting for industrial output
 #: would adjust away the intervention itself.
 ACTIVITY_PROXY_MSN = "ESCCB"
+
+
+#: Pre-registered predictor set for the synthetic control in notebook `05`.
+#:
+#: Each entry is `(name, numerator MSN, denominator MSN or None)`. A `None`
+#: denominator means the series enters as a level; otherwise the ratio enters,
+#: which is how structure rather than size gets matched.
+#:
+#: Every code here comes from the registered SEDS extract, so the predictor set
+#: adds no new data source and no new retrieval date. Real state GDP would be
+#: the natural economic predictor and is deliberately absent: SEDS carries it
+#: only from 1997, which is two years of a thirty-year baseline. See ADR-0005
+#: for what that costs and why splicing an earlier vintage was rejected.
+PREDICTOR_SPEC = (
+    ("population", "TPOPP", None),
+    ("commercial_electricity", "ESCCB", None),
+    ("industrial_share_of_total_energy", "TEICB", "TETCB"),
+    ("electric_share_of_industrial_energy", "ESICB", "TEICB"),
+    ("gas_share_of_industrial_energy", "NGICB", "TEICB"),
+    ("petroleum_share_of_industrial_energy", "PAICB", "TEICB"),
+    ("coal_share_of_industrial_energy", "CLICB", "TEICB"),
+)
+
+#: Baseline sub-periods whose outcome means enter the predictor set alongside
+#: `PREDICTOR_SPEC`. Abadie, Diamond and Hainmueller match on several lags of
+#: the outcome rather than one pooled mean, so that the counterfactual has to
+#: reproduce the shape of the baseline and not merely its average. Three
+#: decades, split at decade boundaries. See ADR-0005.
+OUTCOME_LAG_WINDOWS = ((1970, 1979), (1980, 1989), (1990, 1999))

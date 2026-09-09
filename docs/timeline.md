@@ -10,7 +10,7 @@ to the next.
 | 02 | `02_naive_baselines` | What do the standard single-unit methods report? | Pre versus post difference; an ASHRAE Guideline 14 regression baseline with CV(RMSE) and NMBE. Both wrong on purpose |
 | 03 | `03_donor_pool` | Which states may build the counterfactual? | The spillover argument; the first synthetic control; the measured bias from a contaminated pool under two matching metrics; the leave-one-out evidence that 39 donors on 30 baseline years leaves the weights unidentified |
 | 04 | `04_did_and_event_study` | Do the pre-trends support a panel estimator, and when did the effect start? | The 71 point spread across single comparators; four matching criteria that pick four states; two-way fixed effects shown to be the mean of those comparisons; a failed parallel-trends test and the drift-adjusted estimate; an event study with placebo bands that dates the 2000 anticipation and the decay to 2010 |
-| 05 | `05_synthetic_control` | What is the effect, and how confident can we be? | The headline estimate; placebo in space and time; RMSPE ratio; leave-one-out |
+| 05 | `05_synthetic_control` | What is the effect, and how confident can we be? | The retained headline estimate; the ADR-0005 predictor specification and the specification test it fails; placebo in space with the permutation p-value; the credibility ladder; placebo in time establishing a noise floor; a result that does not reject on the pre-registered statistic |
 | 06 | `06_model_comparison` | Does the answer depend on the estimator or on the design? | Eight estimators, one table, with the donor pool varied alongside |
 | 07 | `07_second_case` | Does the method work when the effect is small? | Initiative 937 as a real efficiency policy; the portable M&V checklist |
 

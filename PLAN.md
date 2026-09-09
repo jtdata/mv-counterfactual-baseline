@@ -305,13 +305,73 @@ and move on.
 No standard errors anywhere. One treated unit means there is nothing to cluster
 on, and permutation is the only honest route.
 
-### 05 Synthetic control, done properly
-Fit with multiple predictors and several pre-period outcome lags, not the
-single outcome mean the original notebook used. Show pre-treatment fit as a
-trajectory, not a matched scalar. Then the full inference apparatus, which was
-entirely absent before: placebo in space across every donor, the RMSPE ratio
-and its permutation p-value, placebo in time, leave-one-out on donor weights,
-and backdating. Report pre-period RMSPE as the credibility gate.
+### 05 Synthetic control, with the inference
+**Written. Both of this section's proposals were tried; one failed and the
+other returned a null. Recorded here so the plan and the result do not
+diverge.**
+
+*The elaborated specification was rejected.* ADR-0005 registered a predictor
+set built entirely from the existing SEDS extract: three baseline sub-period
+means of the outcome plus seven structural characteristics. Real state GDP is
+excluded because SEDS carries it only from 1997, two years of a thirty-year
+baseline, and splicing the pre-1997 SIC-based vintage would put a
+classification break a few years before the intervention.
+
+Fitting `V` as a nested problem, inner NNLS on the simplex and outer
+Nelder-Mead on a softmax parameterisation, produced:
+
+| Check | Outcome path (notebook 03) | Predictors with fitted `V` |
+|---|---|---|
+| Pre-RMSPE | 6.85% of level | 8.01%, never better at any budget |
+| Avoided energy use | 38.3% | 35.7% to 45.5% across search budgets |
+| Predictor balance | not applicable | `V` = 1.0 on one predictor; electro-intensity off by 2.08 SD, population 1.21, coal share 0.95 |
+| Which predictor `V` picks | not applicable | 1970s lag at 4 restarts, 1980s lag at 12, industrial share at 30 |
+| Largest donor | Pennsylvania 0.28 | Maine 0.28 |
+
+The estimate is a function of the search budget, so the outcome-path
+specification from notebook `03` is retained as the headline. ADR-0005 stands
+as a record of what was tried rather than being deleted or tuned until it won.
+The one reassurance is that the best-fitting runs come closest to 38%.
+
+*The registered test does not reject.* `CLAUDE.md` nominates the RMSPE ratio.
+Washington ranks **11th of 40**, p = 0.275. Two diagnosable reasons:
+
+- The ratio is two-sided. Six of the ten units ahead of Washington are there
+  because consumption **rose** against their synthetic control. Massachusetts
+  has the largest ratio in the panel at 23.2 on minus 25% avoided energy.
+- The ratio divides by baseline fit, and Washington's fit ranks 26th of 40 at
+  6.85% of level. It is penalised for being a state the method finds hard to
+  track, which notebook `03` had already established.
+
+The credibility filter has no bite for the same reason: it keeps units within
+a multiple of *Washington's* error, and that error is large, so the tightest
+rung drops two states and the rank does not move.
+
+*The p-value spans 0.025 to 0.275 across four defensible statistics*, with the
+registered one least favourable. On avoided energy use Washington is 1st of 40,
+the floor with 39 donors. These are reported as diagnosis only; promoting one
+after seeing the answers would be statistic-shopping. **The real finding is
+that the pre-registration was incomplete.** Three ADRs locked the treatment
+year, the donor pool and the outcome, and nobody registered the test statistic,
+which moves the p-value by an order of magnitude. The statistic for notebook
+`07` must be registered before that data is touched.
+
+*Placebo in time establishes a noise floor.* Backdating the intervention to
+1985, 1988, 1991 and 1994 manufactures apparent effects from minus 7% to plus
+13% in windows where nothing happened. So 38% is roughly three times the noise
+this design generates on quiet periods, which is the clearest positive evidence
+in the notebook. It also puts notebook `04`'s drift-adjusted total-energy
+estimate of 18.9% uncomfortably close to the floor.
+
+*Both outcomes.* `TEICB` is weaker throughout: 31.3% avoided, ratio 3.71, rank
+14 of 40 on the registered statistic (p = 0.350), rank 4 on avoided energy use.
+
+*What actually supports the effect* is not the permutation test. It is the
+backdating floor, Washington having the largest avoided energy use of all forty
+units, and the engineering non-routine adjustment from notebook `02`
+accounting for 71% to 93% of the measured gap using no counterfactual at all.
+The firmest number in a project about counterfactual estimation came from a
+capacity list and a conversion factor.
 
 ### 06 Model comparison
 The pipeline bake-off. Same event, same data, several estimators, one table.

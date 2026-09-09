@@ -15,3 +15,4 @@ the donor pool and the outcome before any estimate exists, and
 | [0002](0002-treatment-year-and-anticipation.md) | Treatment year is 2001; 2000 excluded as anticipation | Accepted | 2026-09-07 |
 | [0003](0003-donor-pool-excludes-states-hit-by-the-same-shock.md) | Donor pool excludes states treated by the same shock | Accepted | 2026-09-07 |
 | [0004](0004-outcome-series-and-published-totals.md) | Industrial electricity is the outcome; only published SEDS totals | Accepted | 2026-09-07 |
+| [0005](0005-predictor-set-for-the-synthetic-control.md) | Predictor set from SEDS only, excluding state GDP | Accepted | 2026-09-08 |
