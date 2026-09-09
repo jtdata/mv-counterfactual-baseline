@@ -374,24 +374,79 @@ The firmest number in a project about counterfactual estimation came from a
 capacity list and a conversion factor.
 
 ### 06 Model comparison
-The pipeline bake-off. Same event, same data, several estimators, one table.
+**Written. The prediction in this section was tested and refuted; the measured
+results below replace it.**
 
-| Method | Why include it |
+All eight methods were implemented in `mvbaseline.estimators` behind one
+interface rather than pulled from five packages, so the comparison is not
+confounded by libraries disagreeing about periods, scaling and defaults. No new
+dependency was added.
+
+*There are seven distinct estimators, not eight.* Interrupted time series with
+a level and a slope shift is **algebraically identical** to the ASHRAE
+Guideline 14 trend baseline: the segmented fit lets the reporting period have
+its own line, so the pre-period coefficients come from pre-period data alone.
+They agree to six decimal places and a test now asserts it, so the agreement
+cannot be read as corroboration.
+
+*The spread is one axis, not seven opinions.* At the registered design the
+seven span 15.2 points, and the correlation between baseline fit and reported
+effect is **0.78**. Methods that fit donor weights to the baseline average
+36.4%; methods that do not average 48.9%. That 12.5 point gap is most of the
+15.2. It is notebook `04`'s pre-trend finding reappearing at the estimator
+level, so averaging across these methods would average across a known bias.
+
+| Estimator | Avoided % | Baseline fit % |
+|---|---|---|
+| ASHRAE G14 baseline = interrupted time series | 49.1 | 8.52 |
+| Two-way fixed effects | 48.7 | 10.97 |
+| Structural time series | 44.9 | 7.73 |
+| Synthetic diff in diff | 43.7 | 8.69 |
+| Synthetic control | 38.3 | 6.85 |
+| Augmented synthetic control | 37.2 | 5.89 |
+| Matrix completion | 33.9 | 6.93 |
+
+*The variance decomposition of the 48-cell grid* (8 estimators x 6 designs):
+estimator explains **21.3%**, design explains **27.9%**, interaction and
+residual **50.9%**. The interaction dominating both is the uncomfortable
+result: no estimator is uniformly robust to design and no design makes the
+estimator safe. Matrix completion swings 50 points across designs, the trend
+baseline 24.5. A sensitivity analysis varying only the estimator understates
+the uncertainty by about half.
+
+*Every design lever measured anywhere in the project, ranked:*
+
+| Lever | Points |
 |---|---|
-| ASHRAE G14 regression baseline | The M&V industry default |
-| Interrupted time series | Single unit, no donors needed |
-| Difference-in-differences | Panel workhorse |
-| Synthetic control | Abadie, Diamond and Hainmueller |
-| Augmented synthetic control | Ben-Michael, Feller and Rothstein, corrects poor pre-fit |
-| Synthetic DiD | Arkhangelsky and co-authors, unit and time weights |
-| Bayesian structural time series | CausalImpact, gives credible intervals |
-| Matrix completion | Athey and co-authors, MC-NNM |
+| Which single comparator, if using DiD (nb 04) | 71.0 |
+| Matching criterion, best vs runner-up (nb 04) | 23.8 |
+| Reporting period end, 2005 vs 2015 | 15.5 |
+| Which estimator, at the registered design | 15.2 |
+| Leave one donor out (nb 03) | 11.6 |
+| Outcome series, ESICB vs TEICB | 8.8 |
+| Scale-free vs level matching (nb 03) | 4.8 |
+| Dropping the top-weighted donor | 2.9 |
+| Donor pool exclusion rule, ADR-0003 | 2.1 |
 
-Compare on the estimate, the uncertainty interval, the pre-period fit, and the
-sensitivity to donor pool. The interesting result is unlikely to be that one
-method wins. It is that the spread across methods is smaller than the spread
-between contaminated and clean donor pools, which would say the donor pool
-decision dominates the estimator choice. Report that whichever way it lands.
+**This section predicted that the donor pool decision would dominate the
+estimator choice. It does not.** The donor pool exclusion rule is the
+*smallest* lever measured. The broader claim survives in a different form:
+three design decisions beat the estimator, and the two largest, which
+comparison state to use and where to end the reporting period, are routinely
+left unrecorded in a methods section.
+
+*An external bound discriminates.* Two of the seven distinct methods, the trend
+baseline and two-way fixed effects, imply an annual saving of 109% to 111% of
+the deemed load of every smelter Washington shut. That is impossible however
+the estimate was produced, and it rejects the top of the range. They are the
+same methods the fit-versus-effect relationship flags, reached by an argument
+sharing none of its assumptions.
+
+*Where it breaks.* Matrix completion reports 67% on the secondary outcome
+against 21% to 36% for everything else, on the **best** baseline fit in that
+column. It is the only method here with no convexity constraint, so it can
+extrapolate outside the donor range, and the fit statistic gives no warning.
+Fourth time in this project that a fit statistic has pointed the wrong way.
 
 ### 07 A second case, and the portable checklist
 The aluminum shock is a large, obvious effect. That makes it a good teaching
