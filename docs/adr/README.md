@@ -9,6 +9,14 @@ The first four are the study's pre-registration. They fix the treatment date,
 the donor pool and the outcome before any estimate exists, and
 `mvbaseline.config` plus `tests/` enforce them.
 
+0005 and 0006 were written later and are worth reading together, because they
+record the two places the pre-registration proved incomplete. 0005 registers a
+predictor set that then failed its own specification test and is kept as a
+record of what was tried. 0006 closes a degree of freedom nobody had noticed:
+notebook `05` found the choice of test statistic moving the p-value from 0.025
+to 0.275, so the statistic for the second case is nominated before that data is
+opened.
+
 | # | Decision | Status | Date |
 |---|---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted | 2026-09-07 |
@@ -16,3 +24,4 @@ the donor pool and the outcome before any estimate exists, and
 | [0003](0003-donor-pool-excludes-states-hit-by-the-same-shock.md) | Donor pool excludes states treated by the same shock | Accepted | 2026-09-07 |
 | [0004](0004-outcome-series-and-published-totals.md) | Industrial electricity is the outcome; only published SEDS totals | Accepted | 2026-09-07 |
 | [0005](0005-predictor-set-for-the-synthetic-control.md) | Predictor set from SEDS only, excluding state GDP | Accepted | 2026-09-08 |
+| [0006](0006-test-statistic-registered-before-the-second-case.md) | Test statistic registered before the second case is opened | Accepted | 2026-09-08 |

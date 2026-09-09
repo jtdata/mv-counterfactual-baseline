@@ -30,9 +30,18 @@ a parameter to adjust.
 
 **No estimate without inference.** One treated unit means conventional standard
 errors do not apply. Every point estimate ships with placebo inference:
-permutation across donors, the RMSPE ratio, and its p-value. A bare average
-treatment effect with a standard error next to it is the exact mistake the
-prior attempt made.
+permutation across donors, a test statistic, and its p-value alongside the
+smallest p-value the donor count can produce. A bare average treatment effect
+with a standard error next to it is the exact mistake the prior attempt made.
+
+The statistic is **not** a free choice. Notebook `05` found it moving the
+p-value from 0.025 to 0.275 across four defensible options, which is a
+researcher degree of freedom nobody had registered. For notebooks `00` through
+`06` the statistic is the unsigned RMSPE ratio and those results stand as
+reported. From notebook `07` onward it is the **signed** RMSPE ratio, one-sided
+in the direction the intervention intends, unfiltered, with all four statistics
+reported and the primary flagged. See ADR-0006. Choosing a statistic after
+seeing the answers it produces is the failure this rule now exists to prevent.
 
 **Both outcomes, always.** `ESICB` and `TEICB` are carried through every
 notebook. They disagree by roughly a factor of two. Reporting only the larger
