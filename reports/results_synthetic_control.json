@@ -1,0 +1,14 @@
+{
+  "annual_gap_billion_btu": 44189.36128256711,
+  "avoided_percent": 38.308022097816306,
+  "avoided_rank": 1,
+  "backdating_max_percent": 13.2,
+  "deemed_high_billion_btu": 61917.65565355344,
+  "deemed_low_billion_btu": 47348.79549977616,
+  "gap_share_of_deemed_high_percent": 93.32731871241795,
+  "gap_share_of_deemed_low_percent": 71.36794960361374,
+  "p_floor": 0.025,
+  "registered_p": 0.275,
+  "registered_rank": 11,
+  "registered_units": 40
+}
