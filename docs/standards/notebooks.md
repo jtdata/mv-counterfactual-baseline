@@ -37,8 +37,8 @@ Notebooks orchestrate and narrate. They do not implement. A cell moves into
 ## Charts
 
 - Every chart has axis labels with units, and a title that states the finding
-  rather than naming the variables. "Random split overstates AUC by 0.11" beats
-  "AUC by split type".
+  rather than naming the variables. "The measured effect is smaller than what
+  this design invents on quiet periods" beats "Gap by year".
 - Charts are written to `reports/figures/` as PNG **and** referenced from the
   notebook, so the essay can reuse them without re-running anything.
 - No default matplotlib styling for anything published. Set the style once in

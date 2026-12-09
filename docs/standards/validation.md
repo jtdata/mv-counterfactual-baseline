@@ -1,61 +1,67 @@
 # Validation standards
 
-This is the substantive standard of the portfolio, the others are hygiene.
+This is the substantive standard of the repo; the others are hygiene. It is the
+portfolio's shared validation standard mapped onto a counterfactual baseline
+study with one treated unit. The mapping, rule by rule, is
+[ADR-0008](../adr/0008-validation-standard-mapped-to-a-counterfactual-design.md).
 
 ## The default
 
-Any model trained on data with a time axis is validated by time. A random split
-requires a written justification in the notebook stating why the data has no
-temporal structure that matters. "It performed similarly" is not a
-justification.
+The design is validated by time. Everything fitted, matched, weighted or scaled
+uses the baseline period only. The reporting period is where the
+counterfactual is unobserved, so any use of it before the estimate is
+selecting on the outcome.
 
-## Required elements of a temporal design
+## Required elements of the design
 
-1. **A timeline diagram.** Observation window, feature as-of date, gap,
-   prediction window, label window. Drawn before any code is written. If the
-   diagram cannot be drawn, the problem is not yet defined.
-2. **An explicit gap** between the feature as-of date and the start of the
-   label window. The gap is at least the operational lead time, the delay
-   between scoring and acting. With no gap, features computed near the event
-   encode the event.
-3. **Features snapshotted as-of.** Every aggregation is computed over data
-   available strictly before the as-of timestamp. Enforced in code, not by
-   convention.
-4. **Rolling-origin backtest.** Several origins, retraining forward at each.
-   A single split is one draw and cannot show variance across regimes.
-5. **A maturity check.** For each feature, confirm the value would have been
-   populated at scoring time, not merely that the column exists.
+1. **A period diagram.** Baseline period, withheld anticipation window,
+   reporting period. Drawn before any code is written (notebook `00`). If the
+   diagram cannot be drawn, the question is not yet defined.
+2. **A withheld anticipation window** between the baseline and the reporting
+   period, at least as long as the intervention was visibly under way before
+   its nominal date. With no window, a partly treated year sits in the
+   baseline and drags the counterfactual toward the treated unit.
+3. **Baseline-only fitting, enforced in code.** Donor weights, predictor
+   weights, matching scores and any normalisation are computed from baseline
+   years. A test perturbs the reporting period and asserts nothing upstream of
+   the estimate moves.
+4. **Placebo in time.** Backdate the intervention into quiet baseline windows
+   and report what the method invents there. That is this design's noise
+   floor, and an estimate below it is not a finding.
+5. **Provenance of the data.** State whether each series is metered, surveyed
+   or modelled, and what that means for how precisely it can be read.
 
-## Metrics
+## Inference
 
-- Report a **ranking** metric and a **calibration** metric together. ROC AUC
-  alone is not an acceptable result. Pair it with PR AUC where the positive
-  class is rare, and always with Brier score plus a reliability curve.
-- Report the **uncorrected** metric alongside the corrected one whenever a
-  validation flaw is fixed. The gap is the finding; hiding it hides the point.
-- Where a decision follows from the prediction, report the expected value at
-  the chosen threshold, with the cost assumptions stated.
+- **No estimate without placebo inference.** One treated unit means
+  conventional standard errors do not apply. Every point estimate ships with a
+  permutation test across donors, the test statistic named in advance, its
+  p-value, and the smallest p-value the donor count can produce.
+- **Register the test statistic before the data is opened** (ADR-0006). Report
+  the others beside it, with the registered one flagged.
+- **Report baseline fit beside every estimate.** Fit to the baseline does not
+  establish that the estimate is unbiased, and this repo shows several cases
+  where better fit came with a worse estimate.
+- **Report the uncorrected number beside the corrected one** whenever a design
+  flaw is fixed, and the unfavourable statistic when it is the registered one.
+  The gap is the finding; hiding it hides the point.
 
-## Calibration
+## Dates and units
 
-- Probabilities used for a decision must be calibrated. Fit the calibrator on a
-  held-out slice that is *later* than the training data, never on training folds
-  that precede it, or the calibration itself leaks.
-- Compare isotonic and Platt, and state which was chosen and why. Isotonic needs
-  more data; Platt assumes a shape.
-- A better-ranked but poorly-calibrated model is not automatically preferred.
-  Show the decision consequence.
+- Take the treatment date from the statute or the documented event, not the
+  headline. Record it by ADR before any estimate.
+- Carry every registered outcome series through every notebook, not only the
+  one with the larger effect.
+- Never sum component series that have a published total.
 
-## Labels
+## External checks
 
-- State whether the recorded date is the event date or the observation date.
-- Entities whose outcome window has not closed are **censored**, not negatives.
-  Either exclude them or model them as censored, never silently label them 0.
-- Where "when" matters as well as "whether", fit a hazard model alongside the
-  binary classifier and compare what each gets wrong.
+Find at least one number that needs no counterfactual, such as an engineering
+estimate of the load removed, and report where each statistical estimate sits
+against it.
 
 ## The audit
 
-Before any result is reported, run the `leakage-audit` skill over the feature
-set and the split. Record its findings in the notebook, including the ones that
-came back clean.
+Before any result is reported, run the repo's `validation-reviewer` agent over
+the notebook and the modules it uses. Record its findings, including the checks
+that came back clean.

@@ -26,8 +26,8 @@ in the entire 1960 to 2022 series; the next largest is 1982 at -18.7%.
 
 The intervention is the curtailment of Pacific Northwest primary aluminum
 smelting. Regional smelters drew about 3,150 average megawatts at capacity as
-Bonneville Power Administration directly served industrial customers. Wholesale
-prices rose roughly eightfold between April and December 2000. Kaiser announced
+Bonneville Power Administration directly served industrial customers. Western
+wholesale prices rose sharply through the second half of 2000. Kaiser announced
 in December 2000 that it would idle the Mead smelter near Spokane and resell
 its power, expecting about $52 million from BPA, and Mead was down from January
 2001. By summer 2001 all ten regional smelters were shut or intermittent and
@@ -71,3 +71,20 @@ contiguous panel. Notebook `05` has to say how each one treats the gap.
 **Revisit if:** a monthly or quarterly series becomes available, in which case
 the anticipation window can be dated properly instead of dropped whole, and the
 treatment can be placed at January 2001.
+
+## Erratum, 2026-12-09
+
+Factual corrections to the context. The decision is unchanged.
+
+- The context said Western wholesale prices "rose roughly eightfold between
+  April and December 2000". No primary source for that multiple was found; it
+  traces to a secondary summary of California exchange prices, not Northwest
+  ones. The figure is removed.
+- The rejected-options table says curtailment began in December 2000 and that
+  only the last few weeks of 2000 are affected. A 10.4% fall in the annual
+  series is larger than a few weeks of the deemed smelter load in notebook `02`
+  could produce, and notebooks `02` and `04` treat curtailment as already under
+  way during 2000. That strengthens the case for withholding 2000.
+- "The entire 1960 to 2022 series" refers to an earlier SEDS vintage. The
+  vintage the notebooks read runs to 2024, and the 2001 fall is still the
+  largest single-year fall in it (notebook `00`).

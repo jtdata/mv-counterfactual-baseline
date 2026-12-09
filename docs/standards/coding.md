@@ -16,8 +16,8 @@ a standard nobody reads is decoration.
 - All importable code under `src/<package>/`. The package is installed into the
   environment in editable mode, so notebooks and tests import it the same way a
   user would, no `sys.path` manipulation anywhere.
-- Modules are small and named for what they do: `io.py`, `features.py`,
-  `splits.py`, `evaluation.py`, `calibration.py`.
+- Modules are small and named for what they do: `seds.py`, `panel.py`,
+  `synth.py`, `inference.py`.
 - One config module (`config.py`) owns every path and constant. Nothing else
   constructs a path. No absolute paths in any file.
 
@@ -49,14 +49,17 @@ a standard nobody reads is decoration.
 - One seed constant in `config.py`. Every stochastic call takes it explicitly.
   No reliance on global numpy state.
 - Any script or notebook that produces a number in a report writes that number
-  to a file under `reports/`, so prose is never hand-transcribed.
+  to a file under `reports/`, so prose is never hand-transcribed. This repo
+  does not yet: prose copies printed outputs and review checks it against the
+  executed notebooks (ADR-0008).
 
 ## Testing
 
-- `pytest`. Tests cover the parts where being wrong would be silent: split
-  boundaries, as-of feature computation, label construction, metric
-  implementations.
-- Every leakage bug found gets a regression test before it gets a fix.
+- `pytest`. Tests cover the parts where being wrong would be silent: period
+  boundaries, baseline-only fitting, series selection, estimator and test
+  statistic implementations.
+- Every leakage bug found gets a regression test before it gets a fix. Here a
+  leakage bug is any use of the reporting period before the estimate.
 - Tests do not require the real datasets. Use small synthetic fixtures with
   known answers.
 
