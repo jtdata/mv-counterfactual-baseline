@@ -219,3 +219,13 @@ def test_baseline_start_moves_later_only_as_far_as_needed():
     result = design_stage_selection(_design(rows), **SELECTION)
     assert result["baseline_start"] == 2001
     assert result["comparison"] == [2, 3]
+
+
+def test_sales_columns_appear_only_when_asked_for():
+    columns = design_columns(HEADER_2006, include_sales=True)
+    assert columns[9] == "residential_sales"
+    assert columns[12] == "commercial_sales"
+    assert columns[15] == "total_sales"
+    assert "residential_sales" not in design_columns(HEADER_2006).values()
+    for index in columns:
+        assert HEADER_2006[1][index] != "Revenues"

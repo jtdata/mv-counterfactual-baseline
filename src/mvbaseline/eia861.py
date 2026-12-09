@@ -19,6 +19,7 @@ not by position, because the identifier columns change across years.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import openpyxl
@@ -88,8 +89,11 @@ def _label(value: object) -> str:
     return "" if value is None else " ".join(str(value).split()).strip().lower()
 
 
-def design_columns(header_rows: list[tuple]) -> dict[int, str]:
+def design_columns(header_rows: list[tuple], *, include_sales: bool = False) -> dict[int, str]:
     """Map column index to field name for design-stage fields only.
+
+    With `include_sales=True`, each class's sales column is added as well. That
+    is only ever passed by `read_sales_fields`, after the stage-2 commit.
 
     `header_rows` are the workbook's first three rows. Class labels in the
     first row are carried right across their measures. A column is kept if it
@@ -113,10 +117,14 @@ def design_columns(header_rows: list[tuple]) -> dict[int, str]:
             columns[i] = IDENTIFIERS[name]
         elif _label(measure[i]) == "customers" and current_class in CLASSES:
             columns[i] = f"{current_class}_customers"
+        elif include_sales and _label(measure[i]) == "sales" and current_class in CLASSES:
+            columns[i] = f"{current_class}_sales"
     return columns
 
 
-def read_design_fields(year: int, state: str = "WA", raw: Path = RAW) -> pd.DataFrame:
+def read_design_fields(
+    year: int, state: str = "WA", raw: Path = RAW, *, include_sales: bool = False
+) -> pd.DataFrame:
     """One year's design-stage fields for one state, sales and revenue never read.
 
     Returns one row per utility row in the `States` sheet for `state`, with
@@ -126,7 +134,7 @@ def read_design_fields(year: int, state: str = "WA", raw: Path = RAW) -> pd.Data
     """
     rows = _sheet_rows(sales_file(year, raw), "States")
     header = [next(rows) for _ in range(3)]
-    columns = design_columns(header)
+    columns = design_columns(header, include_sales=include_sales)
     if "state" not in columns.values() or "utility_number" not in columns.values():
         raise ValueError(f"{year}: could not find the state and utility number columns")
     state_index = next(i for i, name in columns.items() if name == "state")
@@ -143,7 +151,7 @@ def read_design_fields(year: int, state: str = "WA", raw: Path = RAW) -> pd.Data
         "Int64"
     )
     for name in frame.columns:
-        if name.endswith("_customers"):
+        if name.endswith(("_customers", "_sales")):
             frame[name] = pd.to_numeric(frame[name], errors="coerce")
     return frame
 
@@ -268,3 +276,36 @@ def merged_utilities(raw: Path = RAW) -> set[int]:
         if column:
             numbers |= set(pd.to_numeric(frame[column[0]], errors="coerce").dropna().astype(int))
     return numbers
+
+
+def read_sales_fields(year: int, state: str = "WA", raw: Path = RAW) -> pd.DataFrame:
+    """One year's design fields plus each class's sales, in megawatthours.
+
+    Only for use after ADR-0009's stage-2 commit, which froze the groups
+    before any sales figure was read.
+    """
+    return read_design_fields(year, state, raw, include_sales=True)
+
+
+def utility_panel(
+    units: Sequence[int], years: Sequence[int], state: str = "WA", raw: Path = RAW
+) -> pd.DataFrame:
+    """Residential and commercial sales and customers by utility and year.
+
+    Distribution rows only (`distribution_rows`), summed within each
+    utility-year, so a utility's bundled and delivery rows count together.
+
+    Returns:
+        One row per (utility_number, year) with `residential_sales`,
+        `residential_customers`, `commercial_sales`, `commercial_customers`.
+    """
+    frames = [read_sales_fields(year, state, raw) for year in years]
+    rows = distribution_rows(pd.concat(frames, ignore_index=True))
+    rows = rows[rows["utility_number"].isin(list(units))]
+    fields = [
+        "residential_sales",
+        "residential_customers",
+        "commercial_sales",
+        "commercial_customers",
+    ]
+    return rows.groupby(["utility_number", "year"])[fields].sum(min_count=1).reset_index()
