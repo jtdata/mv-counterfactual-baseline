@@ -211,6 +211,35 @@ def two_way_fixed_effects(
     )
 
 
+def two_way_placebo(
+    outcome: pd.DataFrame,
+    treated: str,
+    donors: Sequence[str],
+    pre_years: Sequence[int],
+    post_years: Sequence[int],
+) -> pd.DataFrame:
+    """Two-way fixed effects refitted with each donor standing in as treated.
+
+    The placebo distribution for the panel coefficient. As in
+    `mvbaseline.inference.placebo_in_space`, the genuinely treated unit is left
+    out of every placebo's control group, so its own drop cannot make an
+    untreated unit look treated.
+
+    Returns:
+        One row per unit, indexed by unit, with `avoided_percent` and
+        `is_treated`, ready for `mvbaseline.inference.permutation_p_value`.
+    """
+    donors = [d for d in donors if d != treated]
+    records = []
+    for unit in [treated, *donors]:
+        pool = list(donors) if unit == treated else [d for d in donors if d != unit]
+        fitted = two_way_fixed_effects(outcome, unit, pool, pre_years, post_years)
+        records.append(
+            {"unit": unit, "avoided_percent": fitted.avoided_percent, "is_treated": unit == treated}
+        )
+    return pd.DataFrame(records).set_index("unit")
+
+
 def did_closed_form(
     outcome: pd.DataFrame,
     treated: str,

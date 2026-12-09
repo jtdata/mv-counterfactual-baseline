@@ -91,6 +91,19 @@ class EstimatorResult:
         actual_post = self.treated.loc[list(self.post_years)]
         return float((counterfactual_post - actual_post).sum() / counterfactual_post.sum() * 100)
 
+    @property
+    def post_rmspe(self) -> float:
+        return float(np.sqrt((self.gaps.loc[list(self.post_years)] ** 2).mean()))
+
+    @property
+    def rmspe_ratio(self) -> float:
+        """Reporting-period RMSPE over baseline RMSPE: the registered test statistic.
+
+        Defined the same way as `SyntheticControlResult.rmspe_ratio`, so every
+        estimator can be put through the same permutation test.
+        """
+        return self.post_rmspe / self.pre_rmspe if self.pre_rmspe else float("inf")
+
 
 def _check(
     outcome: pd.DataFrame,

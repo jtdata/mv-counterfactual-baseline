@@ -13,6 +13,7 @@ from mvbaseline.did import (
     pairwise_did,
     parallel_trends_slope,
     two_way_fixed_effects,
+    two_way_placebo,
 )
 
 PRE = list(range(1980, 2000))
@@ -255,3 +256,35 @@ def test_event_study_rejects_a_reference_year_outside_the_window():
     frame = panel(WA=[100.0] * len(YEARS), A=[90.0] * len(YEARS))
     with pytest.raises(ValueError, match="reference year"):
         event_study(frame, "WA", ["A"], YEARS, reference_year=1960)
+
+
+def test_two_way_placebo_ranks_a_real_effect_first():
+    rng = np.random.default_rng(3)
+    treated = [100.0 * 1.03**t for t in range(len(YEARS))]
+    base = {
+        f"D{i}": [v * (0.5 + 0.4 * i) * (1 + rng.normal(0, 0.02)) for v in treated]
+        for i in range(8)
+    }
+    frame = panel(WA=scaled(treated, 0.7), **base)
+    placebos = two_way_placebo(frame, "WA", list(base), PRE, POST)
+    assert len(placebos) == 9
+    assert placebos["avoided_percent"].idxmax() == "WA"
+    assert placebos["is_treated"].sum() == 1
+
+
+def test_two_way_placebo_keeps_the_treated_unit_out_of_placebo_controls():
+    """If WA sat in a placebo's controls, its drop would make that placebo look
+    like it rose, by a margin that depends on WA's effect. With WA excluded,
+    doubling WA's effect leaves every placebo unchanged."""
+    treated = [100.0 * 1.03**t for t in range(len(YEARS))]
+    base = {
+        f"D{i}": [
+            v * (0.5 + 0.4 * i) * (1 + 0.01 * ((i * 7 + k) % 5)) for k, v in enumerate(treated)
+        ]
+        for i in range(6)
+    }
+    small = two_way_placebo(panel(WA=scaled(treated, 0.9), **base), "WA", list(base), PRE, POST)
+    large = two_way_placebo(panel(WA=scaled(treated, 0.5), **base), "WA", list(base), PRE, POST)
+    pd.testing.assert_series_equal(
+        small.drop("WA")["avoided_percent"], large.drop("WA")["avoided_percent"]
+    )

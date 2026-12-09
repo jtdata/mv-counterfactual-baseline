@@ -350,3 +350,17 @@ def test_the_treated_unit_is_never_its_own_donor(estimator):
     with_self = estimator(panel, "WA", ["WA", *donors_of(panel)], PRE, POST)
     without = estimator(panel, "WA", donors_of(panel), PRE, POST)
     assert with_self.avoided_percent == pytest.approx(without.avoided_percent, abs=1e-6)
+
+
+def test_rmspe_ratio_is_reporting_error_over_baseline_error():
+    years = [2000, 2001, 2002, 2003]
+    result = EstimatorResult(
+        name="hand built",
+        treated=pd.Series([10.0, 12.0, 4.0, 6.0], index=years),
+        counterfactual=pd.Series([11.0, 11.0, 10.0, 10.0], index=years),
+        pre_years=(2000, 2001),
+        post_years=(2002, 2003),
+    )
+    assert result.pre_rmspe == pytest.approx(1.0)
+    assert result.post_rmspe == pytest.approx(np.sqrt((36 + 16) / 2))
+    assert result.rmspe_ratio == pytest.approx(np.sqrt(26))

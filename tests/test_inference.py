@@ -11,6 +11,7 @@ from mvbaseline.inference import (
     filter_on_pre_fit,
     gap_distribution,
     permutation_p_value,
+    placebo_for_estimator,
     placebo_in_space,
     scaled_gap_distribution,
 )
@@ -373,3 +374,31 @@ def test_predictor_fit_rejects_a_unit_missing_from_the_predictors():
     predictors = standardise(pd.DataFrame({"a": frame.loc[PRE].mean()}).T).drop(columns=[donors[0]])
     with pytest.raises(ValueError, match="missing units"):
         fit_with_predictors(frame, predictors, "WA", donors, PRE, POST, restarts=2)
+
+
+def test_placebo_for_estimator_ranks_a_real_effect_first_for_any_estimator():
+    from mvbaseline.estimators import two_way_fixed_effects_estimator
+
+    outcome = treated_panel(effect=0.6)
+    donors = [c for c in outcome.columns if c != "WA"]
+    placebos = placebo_for_estimator(
+        outcome, "WA", donors, PRE, POST, two_way_fixed_effects_estimator
+    )
+    assert len(placebos) == len(donors) + 1
+    assert permutation_p_value(placebos, "avoided_percent").rank == 1
+    assert permutation_p_value(placebos, "rmspe_ratio").rank == 1
+
+
+def test_placebo_for_estimator_keeps_the_treated_unit_out_of_placebo_pools():
+    from mvbaseline.estimators import two_way_fixed_effects_estimator
+
+    outcome = treated_panel(effect=0.6)
+    donors = [c for c in outcome.columns if c != "WA"]
+    seen = []
+
+    def spy(frame, unit, pool, pre, post):
+        seen.append((unit, list(pool)))
+        return two_way_fixed_effects_estimator(frame, unit, pool, pre, post)
+
+    placebo_for_estimator(outcome, "WA", donors, PRE, POST, spy)
+    assert all("WA" not in pool for unit, pool in seen if unit != "WA")

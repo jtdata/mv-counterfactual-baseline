@@ -98,6 +98,28 @@ def placebo_in_space(
     return pd.DataFrame(records).set_index("unit")
 
 
+def placebo_for_estimator(
+    outcome: pd.DataFrame,
+    treated: str,
+    donors: Sequence[str],
+    pre_years: Sequence[int],
+    post_years: Sequence[int],
+    estimator: Callable,
+) -> pd.DataFrame:
+    """`placebo_in_space` for any estimator in `mvbaseline.estimators`.
+
+    `estimator` takes `(outcome, treated, donors, pre_years, post_years)` and
+    returns an object with `pre_rmspe`, `post_rmspe`, `rmspe_ratio` and
+    `avoided_percent`, which every `EstimatorResult` has. The treated unit is
+    excluded from every placebo's donor pool, exactly as in `placebo_in_space`.
+    """
+
+    def fitter(unit: str, pool: Sequence[str]):
+        return estimator(outcome, unit, pool, pre_years, post_years)
+
+    return placebo_in_space(outcome, treated, donors, pre_years, post_years, fitter=fitter)
+
+
 @dataclass(frozen=True)
 class PermutationResult:
     """The permutation test, with the arithmetic left visible.
