@@ -36,9 +36,28 @@ All eight notebooks, `00` to `07`, are written and run.
 
 ## Definition of done
 
-- [ ] All notebooks run top to bottom from a fresh kernel
+Checked 2026-12-09. Each item carries its evidence; an item stays open until
+the evidence covers all of it.
+
+- [x] All notebooks run top to bottom from a fresh kernel
+  - `make.ps1 nb` on Windows and an independent Linux run, 2026-12-09: all
+    eight executed by papermill with no errors.
 - [ ] Every number in the README written by a notebook, not typed
-- [ ] Treatment date, donor pool and outcome fixed by ADR before first estimate
+  - Open. Every README number was checked against the executed outputs and
+    matches, and the site reads its numbers from `reports/results_*.json`. But
+    the README's own numbers are still copies, and the historical figures under
+    The intervention are cited, not computed.
+- [x] Treatment date, donor pool and outcome fixed by ADR before first estimate
+  - ADR-0002, 0003 and 0004 were committed in `17d69c7` (2026-09-07 15:21),
+    before the first estimator module in `34839ff` (17:31 the same day).
 - [ ] Placebo inference reported alongside every point estimate
+  - Open. The headline estimates carry it (notebooks `05` and `07`), and the
+    event study in `04` has a placebo band. The two-way fixed effects
+    coefficient in `04` and the per-estimator table in `06` have no p-value.
 - [ ] Both outcome series carried through, not just the flattering one
-- [ ] The portable checklist stands alone and is readable without the repo
+  - Open. Notebooks `01`, `03`, `04`, `05` and `06` carry both series, and `07`
+    carries both of its outcomes. Notebook `02` uses industrial electricity
+    only.
+- [x] The portable checklist stands alone and is readable without the repo
+  - Rewritten 2026-12-09 to define both cases and every term it uses, checked
+    by an independent review, and published on its own page by the site build.
