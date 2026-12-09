@@ -42,5 +42,7 @@
   "pairwise_VT": 47.50732157958659,
   "pairwise_WI": 57.45013392026923,
   "pairwise_WV": 45.92493218199735,
-  "twfe_avoided_percent": 49.08859992609877
+  "twfe_avoided_p": 0.05,
+  "twfe_avoided_percent": 49.08859992609877,
+  "twfe_registered_p": 0.05
 }

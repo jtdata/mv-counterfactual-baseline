@@ -2,5 +2,12 @@
   "designs": 6,
   "estimator_spread_points": 15.214378974698427,
   "estimators": 8,
-  "fit_effect_correlation": 0.7807634213276226
+  "fit_effect_correlation": 0.7807634213276226,
+  "registered_p_ASHRAE G14 baseline": 0.2,
+  "registered_p_augmented synth control": 0.4,
+  "registered_p_matrix completion": 0.55,
+  "registered_p_structural time series": 0.075,
+  "registered_p_synthetic control": 0.275,
+  "registered_p_synthetic diff in diff": 0.025,
+  "registered_p_two-way fixed effects": 0.05
 }
