@@ -115,3 +115,107 @@ def test_early_years_without_part_or_flag_still_map():
         "total_customers",
     }
     assert 5 not in columns and 8 not in columns
+
+
+def _design(rows):
+    import pandas as pd
+
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "utility_number",
+            "year",
+            "total_customers",
+            "residential_customers",
+            "data_type",
+            "service_type",
+            "ownership",
+        ],
+    )
+
+
+def _years(unit, total, residential=None, years=range(2000, 2013), **extra):
+    residential = total if residential is None else residential
+    return [
+        (
+            unit,
+            y,
+            total,
+            residential,
+            extra.get("flag", {}).get(y, "O"),
+            "Bundled",
+            extra.get("owner", "Municipal"),
+        )
+        for y in years
+    ]
+
+
+SELECTION = dict(
+    threshold=25_000,
+    reference_year=2006,
+    baseline_end=2006,
+    reporting_years=[2010, 2011, 2012],
+    earliest_start=2000,
+    latest_start=2002,
+    minimum_customers=1_000,
+    minimum_comparison=2,
+    merged=set(),
+)
+
+
+def test_selection_splits_on_the_reference_year_and_applies_every_rule():
+    from mvbaseline.eia861 import design_stage_selection
+
+    rows = (
+        _years(1, 30_000)
+        + _years(2, 5_000)
+        + _years(3, 6_000)
+        + _years(4, 7_000)
+        + _years(5, 500)  # under the minimum
+        + _years(6, 20_000, years=range(2000, 2007))
+        + [
+            (6, y, 26_000, 26_000, "O", "Bundled", "Municipal") for y in range(2007, 2013)
+        ]  # crosses later
+        + _years(7, 8_000, flag={2011: "I"})  # imputed in a reporting year
+        + _years(8, 9_000, owner="Retail Power Marketer")  # not a distribution utility
+    )
+    result = design_stage_selection(_design(rows), **SELECTION)
+    assert result["treated"] == [1]
+    assert result["comparison"] == [2, 3, 4]
+    assert result["baseline_start"] == 2000
+    assert result["excluded"][5].startswith("fewer than")
+    assert result["excluded"][6].startswith("crossed")
+    assert result["excluded"][7].startswith("incomplete")
+    assert 8 not in result["excluded"] and 8 not in result["comparison"]
+
+
+def test_merged_utilities_are_excluded_from_both_groups():
+    from mvbaseline.eia861 import design_stage_selection
+
+    rows = _years(1, 30_000) + _years(2, 5_000) + _years(3, 6_000) + _years(4, 7_000)
+    result = design_stage_selection(_design(rows), **{**SELECTION, "merged": {1, 2}})
+    assert result["treated"] == [] and result["comparison"] == [3, 4]
+    assert result["excluded"][1] == result["excluded"][2] == "appears in an EIA mergers file"
+
+
+def test_stopping_rule_raises_when_too_few_comparison_utilities_survive():
+    import pytest
+
+    from mvbaseline.eia861 import design_stage_selection
+
+    rows = _years(1, 30_000) + _years(2, 5_000)
+    with pytest.raises(ValueError, match="stopping rule"):
+        design_stage_selection(_design(rows), **SELECTION)
+
+
+def test_baseline_start_moves_later_only_as_far_as_needed():
+    from mvbaseline.eia861 import design_stage_selection
+
+    rows = (
+        _years(1, 30_000)
+        + _years(2, 5_000)
+        + _years(3, 6_000, years=range(2001, 2013))  # starts in 2001
+    )
+    result = design_stage_selection(_design(rows), **SELECTION)
+    assert result["baseline_start"] == 2001
+    assert result["comparison"] == [2, 3]

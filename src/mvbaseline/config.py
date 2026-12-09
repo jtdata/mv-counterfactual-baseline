@@ -184,3 +184,69 @@ EIA937_SECONDARY_OUTCOME_MSN = "ESCCB"
 #: donors, so a level comparison would charge population divergence to the
 #: policy.
 EIA937_PER_CAPITA_MSN = "TPOPP"
+
+# --------------------------------------------------------------------------
+# The utility-level design for Initiative 937 (ADR-0009). Frozen by the stage-2
+# amendment from design-stage fields only, before any sales figure was read.
+# `mvbaseline.eia861.design_stage_selection` reproduces these lists from the
+# raw files; notebook `08` asserts that it still does.
+# --------------------------------------------------------------------------
+
+#: RCW 19.285.030: a qualifying utility serves more than this many customers.
+EIA937_QUALIFYING_THRESHOLD = 25_000
+
+#: Utilities with fewer Washington customers than this in 2006 are excluded,
+#: added in the stage-2 amendment: a unit that mostly serves another state is
+#: not a Washington comparison.
+EIA937_MINIMUM_CUSTOMERS = 1_000
+
+#: Earliest year from 1990 to 1997 with at least five complete comparison
+#: utilities. It is 1990, so the baseline is the same as ADR-0007's.
+EIA937_UTILITY_BASELINE_START = 1990
+
+#: Treated: more than 25,000 Washington customers in 2006, complete data, no
+#: imputed reporting year, not in a mergers file. EIA utility numbers.
+EIA937_UTILITY_TREATED = (
+    1579,  # PUD No 1 of Benton County
+    3413,  # PUD No 1 of Chelan County
+    3644,  # PUD No 1 of Clallam County
+    3660,  # PUD No 1 of Clark County
+    4442,  # PUD No 1 of Cowlitz County
+    7548,  # PUD No 1 of Grays Harbor County
+    8699,  # Inland Power & Light Company
+    10944,  # PUD No 1 of Lewis County
+    14354,  # PacifiCorp
+    14624,  # PUD No 2 of Grant County
+    14668,  # Peninsula Light Company
+    15419,  # PUD No 3 of Mason County
+    15500,  # Puget Sound Energy
+    16868,  # City of Seattle
+    17470,  # PUD No 1 of Snohomish County
+    18429,  # City of Tacoma
+)
+
+#: Comparison: 1,000 to 25,000 Washington customers in 2006 and at or under
+#: 25,000 every year to 2024, complete data, no imputed reporting year, not in
+#: a mergers file.
+EIA937_UTILITY_COMPARISON = (
+    1625,  # Benton Rural Electric Assn
+    1723,  # Big Bend Electric Coop
+    3295,  # City of Centralia
+    4041,  # Columbia Rural Elec Assn
+    5326,  # PUD No 1 of Douglas County
+    5832,  # Elmhurst Mutual Power & Light Co
+    6149,  # City of Ellensburg
+    10393,  # PUD No 1 of Klickitat County
+    10627,  # Lakeview Light & Power
+    12744,  # Modern Electric Water Company
+    14055,  # PUD No 1 of Okanogan County
+    14324,  # PUD No 2 of Pacific County
+    14653,  # PUD No 1 of Pend Oreille County
+    15231,  # City of Port Angeles
+    19784,  # Vera Irrigation District #15
+)
+
+#: Primary outcome: residential sales per residential customer, in logs. The
+#: short-form fallback in ADR-0009 was not needed.
+EIA937_UTILITY_OUTCOME = "residential sales per residential customer"
+EIA937_UTILITY_SECONDARY_OUTCOME = "commercial sales per commercial customer"

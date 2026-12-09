@@ -151,3 +151,55 @@ policy.
 **Revisit if:** EIA's reported (not estimated) sector data for short-form
 filers becomes available, or a utility-level conservation spending series can
 enter as a continuous exposure.
+
+## Stage 2 amendment, 2026-12-09
+
+Recorded before any sales or revenue figure for a Washington utility was read.
+The feasibility check read only design-stage fields through
+`mvbaseline.eia861.read_design_fields`, which never selects a sales or revenue
+column, and `design_stage_selection` applies the rules below. The lists are
+frozen in `mvbaseline.config`.
+
+**What the files showed.** Each year's `Sales_Ult_Cust` workbook has three
+header rows; the observed-or-imputed flag exists from 2006. Short-form filers
+do not appear in that workbook from 2012, so the completeness rule already
+removes them, including in 2019, which has no short-form list. EIA publishes
+2013 and 2014, and the 2012 to 2014 short-form lists, only as `.xls`, so
+`xlrd` was added as a dependency.
+
+**Rules added, because stage 1 did not anticipate the file structure.**
+Approved by JT before the lists were frozen.
+
+- *Distribution rows only.* Rows owned by power marketers or behind-the-meter
+  entities are excluded, and from 2006, when EIA splits retail choice into
+  energy-only and delivery-only rows, only bundled and delivery rows count. A
+  utility's customers are the sum over its remaining Washington rows.
+- *Minimum size.* Utilities with fewer than 1,000 Washington customers in 2006
+  are excluded. Two would otherwise have entered the comparison group with 19
+  and 76 Washington customers, serving mainly Idaho, and the unweighted
+  primary estimator would have given each the weight of a whole utility.
+
+**The mergers rule was applied as registered.** It excludes Avista (treated),
+Orcas Power & Light (comparison) and the City of Cashmere. Avista's listing may
+concern an acquisition outside Washington; relaxing the rule after seeing the
+lists would be a judgement made with them in view, so it was not relaxed.
+
+**Result.**
+
+| | Count | Notes |
+|---|---|---|
+| Treated | 16 | Puget Sound Energy (1.03 million customers in 2006) to Clallam PUD |
+| Comparison | 15 | 4,000 to 20,000 Washington customers in 2006 |
+| Baseline start | 1990 | The earliest allowed year already has 15 complete comparison utilities |
+| Primary outcome | Residential sales per residential customer | The short-form fallback was not needed |
+
+Excluded and listed by the selection: 17 utilities with incomplete, imputed or
+short-form panel years; 9 under the 1,000-customer minimum; 3 in a mergers
+file; and 2 that crossed the threshold after 2006 (Franklin PUD and the City of
+Richland). Notebook `08` prints the full list with reasons.
+
+**A disclosure.** While reading header rows to learn the layout of the 2018 and
+2024 short-form and mergers files, two data rows of each were printed. They
+showed the short-form totals of two Alaskan utilities. No Washington figure was
+displayed, and Alaska is outside this design. Those files were read one header
+row at a time from then on.

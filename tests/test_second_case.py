@@ -183,3 +183,18 @@ def test_per_capita_rejects_a_zero_denominator():
     denominator = pd.DataFrame({"WA": [0.0]}, index=pd.Index([2000], name="year"))
     with pytest.raises(ValueError, match="non-positive"):
         per_capita(numerator, denominator)
+
+
+def test_utility_level_groups_are_frozen_disjoint_and_sized_as_registered():
+    """ADR-0009 stage 2 froze these before any sales figure was read."""
+    from mvbaseline.config import (
+        EIA937_UTILITY_BASELINE_START,
+        EIA937_UTILITY_COMPARISON,
+        EIA937_UTILITY_TREATED,
+    )
+
+    assert len(EIA937_UTILITY_TREATED) == 16
+    assert len(EIA937_UTILITY_COMPARISON) == 15
+    assert not set(EIA937_UTILITY_TREATED) & set(EIA937_UTILITY_COMPARISON)
+    assert EIA937_UTILITY_BASELINE_START == 1990
+    assert len(EIA937_UTILITY_COMPARISON) >= 5  # the stopping rule

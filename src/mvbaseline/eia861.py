@@ -146,3 +146,125 @@ def read_design_fields(year: int, state: str = "WA", raw: Path = RAW) -> pd.Data
         if name.endswith("_customers"):
             frame[name] = pd.to_numeric(frame[name], errors="coerce")
     return frame
+
+
+#: Ownership types that are not distribution utilities: they sell energy over
+#: someone else's wires, or sit behind a customer's meter. Excluded by the
+#: stage-2 amendment to ADR-0009.
+NOT_DISTRIBUTION = frozenset(
+    {"Retail Power Marketer", "Power Marketer", "Wholesale Power Marketer", "Behind the Meter"}
+)
+
+#: Service types that represent a utility's own distribution customers. From
+#: 2006 EIA splits retail choice into energy-only and delivery-only rows; the
+#: delivery row is the wires utility, the energy row the supplier. Years before
+#: the split have no service type, and their single row is kept.
+DISTRIBUTION_SERVICE = frozenset({"Bundled", "Delivery"})
+
+
+def distribution_rows(design: pd.DataFrame) -> pd.DataFrame:
+    """Rows that belong to a distribution utility's own customers."""
+    service = design["service_type"] if "service_type" in design else pd.Series(index=design.index)
+    owner = design["ownership"] if "ownership" in design else pd.Series(index=design.index)
+    keep = ~owner.isin(NOT_DISTRIBUTION) & (service.isna() | service.isin(DISTRIBUTION_SERVICE))
+    return design[keep]
+
+
+def design_stage_selection(
+    design: pd.DataFrame,
+    *,
+    threshold: int,
+    reference_year: int,
+    baseline_end: int,
+    reporting_years: list[int],
+    earliest_start: int,
+    latest_start: int,
+    minimum_customers: int,
+    minimum_comparison: int,
+    merged: set[int],
+) -> dict:
+    """Apply ADR-0009's design-stage rules mechanically. Reads no sales.
+
+    `design` is the output of `read_design_fields` for every year. Returns the
+    treated and comparison utility numbers, the baseline start year, and the
+    utilities excluded at each rule with the reason, so every exclusion can be
+    listed. Raises if fewer than `minimum_comparison` comparison utilities
+    survive from any allowed start year, which is ADR-0009's stopping rule.
+    """
+    rows = distribution_rows(design)
+    flag = rows["data_type"] if "data_type" in rows else pd.Series(index=rows.index)
+    per_year = (
+        rows.assign(imputed=flag.eq("I"))
+        .groupby(["utility_number", "year"])
+        .agg(
+            total=("total_customers", "sum"),
+            residential=("residential_customers", "sum"),
+            imputed=("imputed", "any"),
+        )
+        .reset_index()
+    )
+    total = per_year.pivot_table(
+        index="utility_number", columns="year", values="total", aggfunc="first"
+    )
+    residential = per_year.pivot_table(
+        index="utility_number", columns="year", values="residential", aggfunc="first"
+    )
+    imputed = per_year.pivot_table(
+        index="utility_number", columns="year", values="imputed", aggfunc="first"
+    )
+    imputed = imputed.fillna(False).astype(bool)
+
+    present = total.index[total[reference_year].notna()] if reference_year in total else []
+    later = [y for y in total.columns if y >= reference_year]
+    treated = [u for u in present if total.loc[u, reference_year] > threshold]
+    crossed = [u for u in present if u not in treated and (total.loc[u, later] > threshold).any()]
+    small = [u for u in present if u not in treated and u not in crossed]
+    too_small = [u for u in small if total.loc[u, reference_year] < minimum_customers]
+    small = [u for u in small if u not in too_small]
+
+    def complete(unit: int, start: int) -> bool:
+        years = [*range(start, baseline_end + 1), *reporting_years]
+        values = residential.reindex(index=[unit], columns=years).iloc[0]
+        flagged = imputed.reindex(index=[unit], columns=reporting_years, fill_value=False).iloc[0]
+        return bool((values > 0).all() and not flagged.any())
+
+    start = None
+    for candidate in range(earliest_start, latest_start + 1):
+        survivors = [u for u in small if u not in merged and complete(u, candidate)]
+        if len(survivors) >= minimum_comparison:
+            start = candidate
+            break
+    if start is None:
+        raise ValueError("stopping rule: too few comparison utilities from any allowed start")
+
+    excluded: dict[int, str] = {}
+    for u in crossed:
+        excluded[int(u)] = "crossed the threshold after the reference year"
+    for u in too_small:
+        excluded[int(u)] = f"fewer than {minimum_customers} Washington customers"
+    final_treated, final_comparison = [], []
+    for group, out in ((treated, final_treated), (small, final_comparison)):
+        for u in group:
+            if u in merged:
+                excluded[int(u)] = "appears in an EIA mergers file"
+            elif not complete(u, start):
+                excluded[int(u)] = "incomplete, imputed or short-form in a panel year"
+            else:
+                out.append(int(u))
+    return {
+        "treated": sorted(final_treated),
+        "comparison": sorted(final_comparison),
+        "baseline_start": start,
+        "excluded": dict(sorted(excluded.items())),
+    }
+
+
+def merged_utilities(raw: Path = RAW) -> set[int]:
+    """Every utility number in any year's EIA mergers file. Mergers files hold no sales."""
+    numbers: set[int] = set()
+    for path in sorted(raw.rglob("[Mm]ergers_*.xls*")):
+        frame = pd.read_excel(path, header=0)
+        column = [c for c in frame.columns if "utility number" in str(c).lower()]
+        if column:
+            numbers |= set(pd.to_numeric(frame[column[0]], errors="coerce").dropna().astype(int))
+    return numbers
