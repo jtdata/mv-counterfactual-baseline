@@ -42,8 +42,9 @@
 # voters in November 2006. It binds electric utilities serving more than 25,000
 # customers. From 1 January 2010 each had to set and meet biennial conservation
 # acquisition targets. That date, not the 2012 renewable milestone, is what
-# fixes this design, and getting it right mattered: `PLAN.md` had assumed 2012,
-# which would have placed two treated years inside the baseline.
+# fixes this design, and getting it right mattered: the original plan
+# (`PLAN.md` in commit `17d69c7`) had assumed 2012, which would have placed
+# two treated years inside the baseline.
 #
 # Everything below was decided before it was run. Where the result is a null,
 # it is reported as one.

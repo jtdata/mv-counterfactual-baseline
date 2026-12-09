@@ -29,7 +29,7 @@ from mvbaseline.second_case import baseline_years_937, donor_pool_937, per_capit
 def test_the_treatment_year_is_the_conservation_date_not_the_renewable_one():
     """2012 is the first renewable milestone. Conservation binds from 2010.
 
-    PLAN.md originally said 2012. Using it would have put two treated years
+    The original plan (PLAN.md in commit 17d69c7) said 2012. Using it would have put two treated years
     inside the baseline, which is the same class of error the first case had
     to correct when it started from 1999 instead of 2001.
     """

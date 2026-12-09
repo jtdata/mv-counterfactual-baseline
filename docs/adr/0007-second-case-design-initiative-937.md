@@ -29,9 +29,9 @@ The outcome of interest here is consumption, so the binding date is the
 conservation one. This ADR fixes the design against the conservation
 obligation, not the renewable schedule.
 
-`PLAN.md` described the binding date as 2012. That is the first renewable
-target, not the first conservation target, and using it would have placed two
-treated years inside the baseline. Corrected here from the statute and the
+The original plan (`PLAN.md` in commit `17d69c7`) described the binding date
+as 2012. That is the first renewable target, not the first conservation
+target, and using it would have placed two treated years inside the baseline. Corrected here from the statute and the
 regulator's own summary, before any estimate was produced.
 
 ## Decision
@@ -70,7 +70,7 @@ NE, OH, OK, SC, SD, TN, UT, WV and WY.
 
 | Option | Why it was plausible | Why it was rejected |
 |---|---|---|
-| Treatment year 2012 | What `PLAN.md` assumed, and the first renewable target | 2012 is the renewable milestone. Conservation targets bind from January 2010, and consumption is the outcome. Using 2012 would put two treated years in the baseline |
+| Treatment year 2012 | What the original plan assumed, and the first renewable target | 2012 is the renewable milestone. Conservation targets bind from January 2010, and consumption is the outcome. Using 2012 would put two treated years in the baseline |
 | Treatment year 2007, the year after passage | Utilities respond to announcement, not to the binding date | Confuses anticipation with treatment. The obligation is dated and the anticipation window is withheld separately, which keeps the two distinguishable |
 | Total electricity consumption as the outcome | Closest to a qualifying utility's whole retail load | Includes the industrial sector, and Washington's industrial series is still recovering from the smelter curtailment throughout this baseline. The first case's treatment would sit inside the second case's baseline |
 | Residential electricity in levels rather than per capita | Conservation targets are set in absolute terms, in average megawatts | Washington's population grew faster than most donors over this period, so a level comparison would attribute population divergence to the policy. Per capita is the comparison the donors can actually support |
