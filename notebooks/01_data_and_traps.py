@@ -78,8 +78,8 @@ print(
 #
 # SEDS is the EIA's reconciled state-level energy accounts. One row per state
 # and series, one column per year, back to 1960. It is the closest thing to a
-# utility bill for a whole state, which is why this study can be framed as
-# IPMVP Option C at all.
+# utility bill for a whole state, which is why this study can borrow IPMVP
+# Option C's whole-unit metering idea at all.
 #
 # It is **not** a meter reading. SEDS is built by allocating national and
 # regional survey totals down to states using a documented but model-based

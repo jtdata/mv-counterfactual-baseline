@@ -65,6 +65,7 @@ from mvbaseline.did import (
 )
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
+from mvbaseline.results import write_results
 from mvbaseline.synth import fit_synthetic_control
 
 PATHS.ensure()
@@ -116,8 +117,8 @@ did.describe().round(1)
 
 # %% [markdown]
 # **The choice of comparator moves the answer across 71 percentage points.**
-# Against New York, Washington saved essentially nothing. Against Alaska, it
-# saved 72%. Both are two-period differences in differences, computed
+# Against New York, Washington avoided essentially nothing. Against Alaska, it
+# avoided 72%. Both are two-period differences in differences, computed
 # identically, on the same treated series, published data, no modelling
 # decisions in between. The only thing that changed is which state was written
 # on the other side of the subtraction.
@@ -228,7 +229,7 @@ matching_table
 # sense. Nothing in the data says Kentucky is a better comparator for
 # Washington than Tennessee; one of them simply came first on a distance
 # calculation. The single-comparator design converts that near-tie into a 24
-# point difference in the reported saving, and reports it as a point estimate.
+# point difference in the reported effect, and reports it as a point estimate.
 
 # %% [markdown]
 # ### The distinction that matters: matching on what, exactly
@@ -277,7 +278,7 @@ print(f"correlation between poor baseline fit and a larger estimate: {correlatio
 tiers
 
 # %% [markdown]
-# Badly matched comparators systematically overstate the saving, and they
+# Badly matched comparators systematically overstate the effect, and they
 # disagree with each other more while doing it. The correlation of 0.43 between
 # match quality and estimate size is not an accident of this panel: a state
 # that does not track Washington before treatment will not track it after, and
@@ -321,7 +322,8 @@ pd.Series(
 ).round(10).to_frame()
 
 # %% [markdown]
-# **The three are the same number to ten decimal places.** With one treated
+# **The three are the same number in every digit shown, and a test asserts it
+# to nine decimal places.** With one treated
 # unit and a balanced panel, the two-way fixed effects regression is not
 # extracting anything the pairwise comparisons did not already contain. It is
 # their unweighted average.
@@ -375,7 +377,7 @@ window = [y for y in range(1970, REPORTING_END + 1) if y in wide.index]
 coefficients = event_study(wide, "WA", donors, window, reference_year=TREATMENT_YEAR - 2)
 slope, r_squared = parallel_trends_slope(coefficients, pre)
 
-print(f"pre-treatment slope: {slope:+.5f} log points per year (r-squared {r_squared:.2f})")
+print(f"pre-treatment slope: {slope * 100:+.2f} log points per year (r-squared {r_squared:.2f})")
 print(f"cumulated over the {len(pre)}-year baseline: {slope * len(pre) * 100:+.1f} log points")
 coefficients.loc[[1996, 1998, 1999, 2000, 2001, 2002, 2005, 2010]].to_frame().assign(
     percent=lambda frame: (np.exp(frame["coefficient"]) - 1) * 100
@@ -560,7 +562,7 @@ plt.show()
 # **The recovery is real and it is not in the headline.** By 2010 Washington
 # sits 27.1% below the donor average and ranks sixth of forty, which is inside
 # the placebo band. Whatever is being measured has substantially decayed, and a
-# saving reported as persistent for a decade would be overstating it. In M&V
+# reduction reported as persistent for a decade would be overstating it. In M&V
 # language this is a **persistence** question, and it is one that annual data
 # can answer directly.
 #
@@ -672,15 +674,31 @@ fig.savefig(PATHS.figures / "did_estimate_comparison.png", dpi=200)
 plt.show()
 
 # %% [markdown]
+# The alternatives this notebook examined, written to `reports/results_did.json`
+# so notebook `06` can rank every design lever on one measure without retyping
+# a number.
+
+# %%
+write_results(
+    "did",
+    {
+        "twfe_avoided_percent": twfe.avoided_percent,
+        **{f"pairwise_{state}": value for state, value in avoided.items()},
+        **{f"criterion_{row['criterion']}": row["its answer"] for row in picks},
+    },
+)
+
+# %% [markdown]
 # ---
 # ## Closing
 #
 # **Finding:** the difference-in-differences family reports anything between 1%
 # and 72% for the same event, and where it lands is decided by design choices
 # that carry no diagnostic. Once the design flaw those choices hide is
-# corrected, it agrees with the synthetic control.
+# corrected, it agrees with the synthetic control on industrial electricity,
+# though not on total industrial energy.
 #
-# Three decisions, in increasing order of how well they are usually
+# Four decisions, in increasing order of how well they are usually
 # documented and decreasing order of how much they matter.
 #
 # **Which comparator.** Running the same two-period estimator against each of
@@ -694,8 +712,8 @@ plt.show()
 # distance calculation.
 #
 # **Whether to average.** Two-way fixed effects across all 39 gives 49.1%, and
-# it is exactly the unweighted mean of those 39 pairwise estimates, identical
-# to ten decimal places. The panel regression is an averaging device, not a
+# it is exactly the unweighted mean of those 39 pairwise estimates, which a
+# test asserts to nine decimal places. The panel regression is an averaging device, not a
 # source of new information, and it weights Alaska the same as Pennsylvania.
 #
 # **The design fails its own testable assumption.** Washington drifts downward
@@ -724,7 +742,7 @@ plt.show()
 # already 12.1% below the donor average in 2000 and ranks first of forty, which
 # vindicates ADR-0002's decision to withhold that year. The effect troughs at
 # 59.5% in 2002 and decays to 27.1% by 2010, by which point Washington ranks
-# sixth of forty and sits inside the placebo band. Any claim that the saving
+# sixth of forty and sits inside the placebo band. Any claim that the reduction
 # persisted at full size for a decade is not supported.
 #
 # **Next:** `05_synthetic_control` returns to the estimator from notebook `03`

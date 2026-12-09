@@ -36,7 +36,7 @@
 # Notebook `02` ended with a specification rather than a result. Both
 # single-unit methods reported large avoided energy use for Washington, both
 # passed ASHRAE Guideline 14's fit criteria, and both reported a double-digit
-# median saving when applied to 39 states where the true effect is zero. The
+# median avoided energy use when applied to 39 states where the true effect is zero. The
 # missing ingredient was a comparison group.
 #
 # This notebook supplies one. That immediately raises a question that Option C
@@ -66,6 +66,7 @@ from mvbaseline.config import (
 from mvbaseline.engineering import engineering_nra
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
+from mvbaseline.results import write_results
 from mvbaseline.seds import load_seds, select_series
 from mvbaseline.synth import fit_synthetic_control
 
@@ -185,13 +186,13 @@ pd.DataFrame(
 # donor states, with weights chosen to track Washington over the baseline
 # period, non-negative, and summing to one.
 #
-# In IPMVP terms this is still an Option C whole-facility adjusted baseline.
-# What changes from notebook `02` is where the adjustment comes from. Option C
-# extrapolates the site's own history, which notebook `02` showed drifting
-# whenever the wider trend breaks. A synthetic control assembles the baseline
-# from comparable sites that lived through the same period, so a shock common
-# to everyone is absorbed by the comparison rather than charged to the
-# intervention.
+# It is still a whole-unit adjusted baseline, but where the adjustment comes
+# from takes it outside ordinary Option C practice and into programme impact
+# evaluation. Option C extrapolates the site's own history, which notebook
+# `02` showed drifting whenever the wider trend breaks. A synthetic control
+# assembles the baseline from comparable sites that lived through the same
+# period, so a shock common to everyone is absorbed by the comparison rather
+# than charged to the intervention.
 #
 # Two details are stated rather than buried. The weights are fitted on the
 # pre-treatment outcome path only, with each baseline year weighted equally,
@@ -315,13 +316,18 @@ for label, pool in pools.items():
     )
 level_comparison = pd.DataFrame(comparison).set_index("pool").round(3)
 unrestricted = fit_synthetic_control(levels, "WA", every_state, pre, post)
+relative_size = levels.loc[pre].mean() / levels.loc[pre, "WA"].mean() * 100
+print(
+    "baseline-mean industrial electricity, % of Washington's:",
+    relative_size[["OR", "MT", "ID", "MD"]].round(0).to_dict(),
+)
 level_comparison
 
 # %% [markdown]
 # **The prediction was largely wrong, and it is worth being precise about how.**
 #
 # Removing the three smelter states changes nothing whatsoever. Not a little:
-# nothing, to four decimal places. Oregon, Montana and Idaho receive zero
+# nothing, to the three decimal places shown. Oregon, Montana and Idaho receive zero
 # weight even when they are fully eligible. The whole registered exclusion
 # moves the estimate by under two percentage points, and all of that comes from
 # California.
@@ -608,9 +614,11 @@ sensitivity.sort_values(f"own {TREATMENT_YEAR} change, %")
 # about 4.7 points, more than the entire Western Interconnection exclusion buys
 # under the registered specification.
 #
-# The four donors that did nothing unusual in 2001 move the estimate in the
-# other direction and by more. Maryland rose 1.1% and Pennsylvania rose 4.3%,
-# and they are the two largest sensitivities in the table. Their influence is
+# The other donors in the table did nothing unusual in 2001, and they do not
+# move the estimate one way. New York's removal raises it too. Texas, Maryland
+# and Pennsylvania move it the other way and by more. Maryland rose 1.1% and
+# Pennsylvania rose 4.3%, and they are the two largest sensitivities in the
+# table. Their influence is
 # not contamination at all. It is the non-identification from the previous
 # section.
 #
@@ -663,10 +671,10 @@ outcome_table
 # other. Anyone reading only the electricity row would conclude the donor-pool
 # decision was a formality.
 #
-# This is a direct instance of the claim in this repo's `CLAUDE.md` that the
-# donor pool decision matters more than the estimator choice, and it is also a
-# warning about how it was nearly missed. The registered outcome is the one
-# where the rule looks cheapest.
+# So the cost of the exclusion rule depends on which outcome series is read.
+# That is a warning about how easily it could be missed: the registered
+# outcome is the one where the rule looks cheapest. Notebook `06` returns to
+# how large this lever is next to the estimator choice.
 
 # %% [markdown]
 # ## Reconciling against the engineering estimate
@@ -675,7 +683,7 @@ outcome_table
 # pool and no counterfactual: a bottom-up non-routine adjustment from smelter
 # capacity and published specific energy consumption. Every statistical
 # estimate has to be checked against it, because a statistical estimate far
-# above the engineering ceiling is claiming savings that no physical plant
+# above the engineering ceiling is claiming avoided energy use that no physical plant
 # stopped consuming.
 
 # %%
@@ -723,6 +731,21 @@ pd.Series(
 # the strongest evidence so far that the effect is real and approximately this
 # size. It is not a validation of the point estimate, and notebook `06` should
 # not treat it as one.
+
+# %% [markdown]
+# The alternatives this notebook examined, written to
+# `reports/results_donor_pool.json` so notebook `06` can rank every design
+# lever on one measure without retyping a number.
+
+# %%
+write_results(
+    "donor_pool",
+    {
+        "registered_avoided_percent": fit.avoided_percent,
+        "scale_free_avoided_percent": index_registered.avoided_percent,
+        **{f"loo_{row['donor dropped']}": row["avoided % without it"] for row in leave_one_out},
+    },
+)
 
 # %% [markdown]
 # ---

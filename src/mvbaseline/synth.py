@@ -4,8 +4,9 @@ Abadie, Diamond and Hainmueller (2010). The counterfactual is built as a convex
 combination of untreated units chosen to track the treated unit before the
 intervention, and the gap after it is the estimated effect.
 
-In M&V terms this is still an IPMVP Option C adjusted baseline. What changes
-from notebook `02` is where the baseline comes from: instead of extrapolating
+In M&V terms this is still a whole-unit adjusted baseline, but where it comes
+from takes it outside ordinary IPMVP Option C practice, which projects the unit's
+own history, and into programme impact evaluation. Instead of extrapolating
 the site's own history, which notebook `02` showed drifting whenever the wider
 trend breaks, it is assembled from comparable sites that experienced the same
 period. The comparison group replaces the extrapolation.

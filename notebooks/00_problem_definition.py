@@ -30,11 +30,17 @@
 #
 # ---
 #
-# This is a measurement and verification study, not a forecasting one. The
+# This is a counterfactual estimation study, not a forecasting one. The
 # distinction matters, because it determines what counts as a correct answer.
-# A forecast is judged against what happened. An M&V estimate is judged against
-# what *would have* happened, which is never observed. Everything difficult
-# about this project follows from that.
+# A forecast is judged against what happened. A counterfactual estimate is
+# judged against what *would have* happened, which is never observed.
+# Everything difficult about this project follows from that.
+#
+# It uses the measurement and verification (M&V) frame, but it is not M&V of the
+# usual kind. The unit is a state economy rather than a building, the data is
+# annual, the intervention is a curtailment rather than an efficiency measure,
+# and the counterfactual comes from other states rather than from Washington's
+# own history. The next section says where the frame fits and where it does not.
 #
 # Four things have to be settled before any estimate is produced, and each has
 # a plausible wrong answer:
@@ -61,9 +67,9 @@
 # and meter it directly. Option D calibrates a simulation. **Option C uses
 # whole-facility data, typically the utility bill.**
 #
-# This study is Option C at economy scale. The state is the facility, the EIA
-# State Energy Data System is the utility bill, and the counterfactual is the
-# adjusted baseline. The core IPMVP equation is:
+# This study borrows Option C's logic at economy scale. The state stands in for
+# the facility, the EIA State Energy Data System for the utility bill, and the
+# counterfactual for the adjusted baseline. The core IPMVP equation is:
 #
 # > savings = (baseline period energy `-` reporting period energy)
 # > `±` routine adjustments `±` non-routine adjustments
@@ -83,6 +89,33 @@
 # conditions, and answers "how much did we not consume". **Normalised savings**
 # adjusts both periods to a fixed reference condition, and answers "how much
 # better is this building". This study estimates avoided energy use.
+#
+# ### Where the analogy stops
+#
+# The frame is useful, but it is stretched in five places, and each one changes
+# how the result should be read.
+#
+# - **No measurement boundary.** A state's industrial sector has no boundary to
+#   draw, so anything else that changed in it is inside the estimate.
+# - **A curtailment, not an efficiency measure.** The smelters stopped
+#   producing. The avoided energy is lost output, not the same work done with
+#   less energy. The nearest real M&V analogue is settling a load curtailment
+#   or demand response payment, and BPA's buyback contracts were close to that.
+# - **Annual data.** Guideline 14's acceptance thresholds were written for
+#   monthly and hourly building models. Notebook `02` applies them to 30
+#   annual points in order to test them, not to rely on them.
+# - **No weather adjustment.** Smelting load does not respond to weather
+#   (ADR-0005), so the comparison group does the job that routine adjustment
+#   usually does.
+# - **A comparison-group counterfactual.** Option C usually projects the
+#   unit's own baseline forward. Here the baseline is built from donor states,
+#   which is a programme impact evaluation design. With one treated unit,
+#   inference comes from placebo permutation, not standard errors.
+#
+# The accurate label is a policy-scale impact evaluation that uses M&V's
+# counterfactual logic and vocabulary. The failures it documents, fit
+# statistics that pass while the estimate is biased and design choices nobody
+# records, are the same ones that affect building-scale M&V.
 
 # %%
 import matplotlib.patches as mpatches
@@ -123,16 +156,24 @@ print(
 # 2001. By that summer all ten Pacific Northwest primary aluminum smelters were
 # shut or running intermittently, and BPA had cut supply to smelters to roughly
 # 40% of their demand, about 1,425 average megawatts out of a regional load
-# near 3,150.
+# near 3,150 average megawatts.
 #
-# The trigger was the Western energy crisis, which raised wholesale prices
-# roughly eightfold between April and December 2000. The mechanism, though, was
+# The trigger was the Western energy crisis, which drove wholesale prices
+# sharply higher through the second half of 2000. The mechanism, though, was
 # administrative: BPA's rate case reducing the industrial allocation, its
 # buyback of power from smelters, and the five year contracts effective
 # 1 October 2001. A federal power marketing agency paid industrial customers
 # not to consume. That is a datable intervention with a policy instrument
 # behind it, which is what makes this an M&V question rather than a story about
 # commodity prices.
+#
+# The figures in this section are historical record, cited rather than
+# computed: the megawatt figures from the Northwest Power and Conservation
+# Council's [aluminum industry history](https://www.nwcouncil.org/history/Aluminum/),
+# the timing of the price rise from FERC's
+# [chronology of the crisis](https://www.ferc.gov/sites/default/files/2020-05/chronology-glance.pdf),
+# and the Kaiser announcement from
+# [UPI, 10 December 2000](https://www.upi.com/Archives/2000/12/10/Kaiser-to-idle-smelter-and-sell-its-high-priced-electricity/5025976424400/).
 
 # %% [markdown]
 # ## Which year is actually the break?
@@ -170,8 +211,8 @@ window
 
 # %% [markdown]
 # 1999 is a **5% increase**. There is nothing to explain there. The break is
-# 2001, and 2000 is already partly down as curtailment began in December of
-# that year.
+# 2001, and 2000 is already partly down because curtailment was under way
+# during that year.
 #
 # That partial year is why `ANTICIPATION_YEARS` exists. Fitting a baseline
 # through a year that is already partially treated drags the counterfactual
@@ -404,9 +445,11 @@ print(f"excluded for interference: {', '.join(CONTAMINATED_DONORS)}")
 # The remembered treatment date of 1999 does not survive contact with the data,
 # which shows a 5% increase that year and the record's largest fall in 2001.
 #
-# In M&V terms this is IPMVP Option C with a non-routine adjustment as the
-# treatment, and the quantity is avoided energy use rather than normalised
-# savings.
+# In M&V terms it borrows IPMVP Option C's logic with a non-routine adjustment
+# as the treatment, and the quantity is avoided energy use rather than
+# normalised savings. It is not building-scale M&V: the unit is a state, the
+# data is annual, the intervention is a curtailment, and the counterfactual
+# comes from a comparison group of other states.
 #
 # **Next:** `01_data_and_traps` builds the panel and works through what SEDS
 # gets wrong if read carelessly, including an aggregation error that inflates

@@ -288,7 +288,8 @@ def parallel_trends_slope(coefficients: pd.Series, pre_years: Sequence[int]) -> 
     consistent with parallel trends and does not establish it.
 
     Returns:
-        `(slope_per_year, r_squared)`, the slope in log points per year.
+        `(slope_per_year, r_squared)`, the slope in natural-log units per year.
+        Multiply by 100 for log points, the unit the notebooks report.
     """
     pre_years = [y for y in pre_years if y in coefficients.index]
     x = np.asarray(pre_years, dtype=float)

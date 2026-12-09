@@ -33,7 +33,7 @@ NMBE_GUIDANCE_MONTHLY = 5.0
 
 @dataclass(frozen=True)
 class BaselineResult:
-    """One fitted baseline and the savings it implies.
+    """One fitted baseline and the avoided energy use it implies.
 
     Attributes:
         cv_rmse: coefficient of variation of the root mean squared error over
@@ -63,7 +63,7 @@ class BaselineResult:
 
         Notebook `02` shows that clearing them is close to meaningless here:
         most untreated states clear them too, while the same procedure reports
-        large fictitious savings for them.
+        large fictitious avoided energy use for them.
         """
         return self.cv_rmse < CV_RMSE_GUIDANCE_MONTHLY and abs(self.nmbe) < NMBE_GUIDANCE_MONTHLY
 
@@ -71,7 +71,7 @@ class BaselineResult:
 def prepost_difference(
     series: pd.Series, pre_years: Sequence[int], post_years: Sequence[int]
 ) -> float:
-    """Apparent savings from comparing period means, as a percentage.
+    """Apparent avoided energy use from comparing period means, as a percentage.
 
     The simplest thing anyone does, and wrong for a reason worth naming: it
     charges every trend, cycle and unrelated shock in the gap between the two

@@ -70,6 +70,7 @@ from mvbaseline.engineering import (
 )
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
+from mvbaseline.results import write_results
 
 PATHS.ensure()
 set_style()
@@ -226,8 +227,8 @@ print(
 
 # %% [markdown]
 # **This is the finding of the notebook.** Almost every donor baseline passes
-# Guideline 14's fit criteria, and the same procedure still hands most of them
-# a large fictitious saving.
+# Guideline 14's fit criteria, and the same procedure still hands half of them
+# a double-digit fictitious saving.
 #
 # The fit statistics are not broken and they are not being misapplied. They are
 # answering a different question from the one being asked. **CV(RMSE) and NMBE
@@ -532,6 +533,22 @@ naive_estimates = pd.Series(
     name="apparent avoided energy, percent",
 ).round(1)
 naive_estimates.to_frame()
+
+# %% [markdown]
+# The headline numbers, written to `reports/results_naive_baselines.json` so the
+# README and the published site read them rather than retyping them.
+
+# %%
+write_results(
+    "naive_baselines",
+    {
+        "wa_trend_avoided_percent": wa.avoided_percent,
+        "wa_trend_cv_rmse_percent": wa.cv_rmse,
+        "donors_passing_g14": int(placebo["passes_g14"].sum()),
+        "donors": len(placebo),
+        "donor_median_avoided_percent": placebo["option_c"].median(),
+    },
+)
 
 # %% [markdown]
 # ---

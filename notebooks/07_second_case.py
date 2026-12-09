@@ -78,6 +78,7 @@ from mvbaseline.inference import (
     placebo_in_space,
 )
 from mvbaseline.plotting import PALETTE, set_style
+from mvbaseline.results import write_results
 from mvbaseline.second_case import (
     baseline_years_937,
     donor_pool_937,
@@ -122,9 +123,9 @@ print(f"smallest attainable p-value with {len(donors)} donors: {1 / (len(donors)
 #
 # Here roughly half the states adopted comparable efficiency mandates over the
 # same period. Excluding them leaves 22, and those 22 are systematically
-# different: concentrated in the South, the Plains and the interior West, with
-# none of Washington's climate and, apart from Idaho and Montana, none of its
-# hydroelectric supply.
+# different: concentrated in the South, the Plains and the interior West, and
+# none of them runs on hydroelectricity to Washington's extent, as the next
+# cell shows.
 #
 # **The pool is cleaner on policy and dirtier on similarity, and both cannot be
 # had.** ADR-0007 resolves it toward policy cleanliness and records that the
@@ -137,6 +138,17 @@ print(f"smallest attainable p-value with {len(donors)} donors: {1 / (len(donors)
 # a net-to-gross question, and it means a null here does not say conservation
 # did not happen. It says the mandate did not visibly add to what was happening
 # regardless.
+
+# %% [markdown]
+# Hydroelectric supply, measured as hydro's share of each state's total energy
+# consumption over the registered baseline (SEDS `HYTCB` over `TETCB`, each a
+# single published series).
+
+# %%
+hydro_share = (series("HYTCB").loc[pre].sum() / series("TETCB").loc[pre].sum() * 100).rename(
+    "hydro, % of total energy"
+)
+hydro_share[["WA", *donors]].sort_values(ascending=False).head(6).round(1).to_frame()
 
 # %% [markdown]
 # ## What the raw series looks like
@@ -152,7 +164,7 @@ context = pd.DataFrame(
     }
 )
 context["gap"] = context["Washington"] - context["donor mean"]
-context.loc[[1990, 1995, 2000, 2005, 2006, 2010, 2015, 2020, 2024]].round(2)
+context.loc[[1990, 1995, 2000, 2001, 2002, 2005, 2006, 2010, 2015, 2020, 2024]].round(2)
 
 # %% [markdown]
 # **Washington and its donor pool cross over.** In 1990 Washington used 31%
@@ -161,7 +173,7 @@ context.loc[[1990, 1995, 2000, 2005, 2006, 2010, 2015, 2020, 2024]].round(2)
 # **2002** it used less, eight years before the policy binds, and it has stayed
 # below ever since.
 #
-# That is a seventeen-year convergence across the registered baseline, and it
+# That is a twelve-year convergence inside the registered baseline, and it
 # is the whole problem of this notebook. Any method that treats the donor
 # average as Washington's counterfactual will charge some of it to Initiative
 # 937.
@@ -240,7 +252,7 @@ estimates = pd.Series(
     },
     name="avoided energy use, %",
 )
-print(f"pre-treatment trend: {slope:+.5f} log points per year, r-squared {r_squared:.2f}")
+print(f"pre-treatment trend: {slope * 100:+.2f} log points per year, r-squared {r_squared:.2f}")
 print(f"cumulated over the {len(pre)}-year baseline: {slope * len(pre) * 100:+.1f} log points")
 print(f"spread across the three: {estimates.max() - estimates.min():.1f} points")
 estimates.round(2).to_frame()
@@ -424,8 +436,8 @@ pd.DataFrame(loo).set_index("donor dropped").round(2)
 # that rests entirely on one neighbour.
 #
 # Idaho is a defensible choice on the merits, which is the one piece of luck in
-# this design: it is the only permitted donor that shares Washington's
-# hydroelectric supply and something of its climate. The optimiser found the
+# this design: it is among the three permitted donors with a meaningful
+# hydroelectric share, though at about half of Washington's. The optimiser found the
 # one good neighbour the policy exclusion left behind.
 #
 # What that costs is visible in the single-comparator distribution from
@@ -651,54 +663,100 @@ plt.show()
 # %% [markdown]
 # ## The portable checklist
 #
-# What survives from both cases, in the order it has to be done. Every item
-# earned its place by going wrong somewhere in this repo.
+# This section is written to be read on its own, without the rest of the repo.
+#
+# It comes from two state-level counterfactual baseline studies of Washington,
+# each with a single treated unit and a synthetic control built from other
+# states. The **first case** estimates the industrial electricity avoided after
+# the 2001 aluminum smelter curtailment: a large, unmistakable effect. The
+# **second case** estimates the effect of Initiative 937, a conservation mandate
+# binding from 2010, on residential and commercial electricity per head: a
+# small effect that may be zero, and the study returned a null. The same
+# checks apply to any one-treated-unit comparison-group design, whether the
+# unit is a state, a utility territory or a single large site.
+#
+# The items are in the order they have to be done. Each earned its place by
+# going wrong, or nearly wrong, in one of the two cases.
 #
 # **Before any data is opened**
 #
 # 1. **Date the intervention from the statute, not the headline.** The first
-#    case looked like 1999 and was 2001. The second looked like 2012 and was
-#    2010. Both errors would have put treated years in the baseline.
-# 2. **Withhold an anticipation window and say how long.** Washington was
-#    already 12% down in the year before the smelter treatment year and ranked
-#    first of forty against placebos.
+#    case was remembered as 1999 and the data says 2001: starting there would
+#    have counted untreated years as treated. The second looked like 2012, the
+#    first renewable milestone, and the conservation targets actually bound
+#    from 2010: starting there would have put two treated years in the
+#    baseline.
+# 2. **Withhold an anticipation window and say how long.** The first case
+#    withheld one year, the second three. In the first case Washington was
+#    already 12% down in the year before the treatment year, and ranked first
+#    of forty against placebo units in that year.
 # 3. **Register the donor pool on a mechanism**, not on which pool gives the
 #    nicer answer, and accept that policy cleanliness and similarity trade off.
-# 4. **Register the test statistic.** Notebook `05` found it worth an order of
-#    magnitude in the p-value, and it was the one thing nobody had fixed.
-# 5. **Register the outcome, and carry a second one.** The two industrial
-#    series here disagree by a factor of two; on total energy the donor pool
-#    rule was worth 15 points rather than 2.
+#    In the second case, excluding every state with a similar policy left a
+#    pool that was clean on policy and poorly matched on everything else.
+# 4. **Register the test statistic.** In the first case, four defensible
+#    statistics moved the p-value from 0.025 to 0.275, an order of magnitude,
+#    and it was the one design choice nobody had fixed in advance.
+# 5. **Register the outcome, and carry a second one.** In the first case
+#    industrial electricity and total industrial energy disagree by a factor of
+#    two. The rule excluding states hit by the same shock moved the estimate
+#    by under 2 points on electricity and by nearly 6 on total energy, with the
+#    donor weights fitted the same way on both.
 #
 # **While estimating**
 #
-# 6. **Plot the treated unit against the donor pool before modelling.** The
-#    crossover in this notebook is visible by eye and decides the answer.
+# 6. **Plot the treated unit against the donor pool before modelling.** In the
+#    second case Washington converges on its donors and crosses below them, and
+#    that crossover, visible by eye, decides which estimator says what.
 # 7. **Test parallel trends on the baseline and report the slope.** Both cases
-#    fail it. The second fails with an r-squared of 0.96.
+#    fail it. Then fit the slope on sub-windows: in the second case one line
+#    through the whole baseline had an r-squared of 0.96, and the drift it
+#    measured had stopped eight years before the policy.
 # 8. **Report baseline fit next to every estimate.** Across eight estimators
-#    the correlation between fit and reported effect was 0.78, so an estimate
-#    without its fit is uninterpretable.
-# 9. **Look at the weights.** If one donor carries 90%, it is a two-state
-#    comparison and should be described as one.
-# 10. **Vary the design, not just the estimator.** Design explained more of the
-#     variation than the estimator, and their interaction explained more than
-#     either.
+#    (seven distinct) in the first case, the correlation between baseline fit
+#    and reported effect was 0.78, so an estimate without its fit cannot be
+#    interpreted.
+# 9. **Look at the weights.** If one donor carries 90% of the counterfactual,
+#    as one did in the second case, the study is a comparison with that one
+#    state and should be described as one.
+# 10. **Vary the design, not just the estimator.** In the first case the design
+#     explained more of the variation in the estimate than the estimator did,
+#     and their interaction explained more than either.
 #
 # **Before reporting**
 #
 # 11. **Backdate into a quiet period and measure what the method invents.**
-#     This is the check that distinguishes the two cases in this repo, and it
-#     is the one most often skipped.
+#     This is the check that separated the two cases. The first case's estimate
+#     was roughly three times the largest effect backdating invented; the
+#     second case's was smaller than it.
 # 12. **Use permutation, never a standard error.** One treated unit means there
 #     is nothing to cluster on.
-# 13. **Report the smallest attainable p-value beside the p-value.** With 22
-#     donors it is 0.043, and a reader should not have to work that out.
-# 14. **Find one number that needs no counterfactual.** The engineering
-#     calculation was the firmest evidence in the first case and the only thing
-#     that rejected two estimators outright.
-# 15. **Publish the null.** This notebook is the null, and it was committed to
-#     in `docs/timeline.md` before it was known to be one.
+# 13. **Report the smallest attainable p-value beside the p-value.** With one
+#     treated unit and N donors it is 1/(N + 1): 0.043 with 22 donors, 0.025
+#     with 39. A reader should not have to work that out.
+# 14. **Find one number that needs no counterfactual.** In the first case a
+#     bottom-up engineering estimate of the smelters' load was the firmest
+#     evidence, and the only check that rejected two estimators outright.
+# 15. **Publish the null.** Say in writing before the data is opened that a
+#     null will be published. The second case was committed to that way, and it
+#     came back a null.
+
+# %% [markdown]
+# The headline numbers, written to `reports/results_second_case.json` so the
+# README and the published site read them rather than retyping them.
+
+# %%
+primary = residential_tests[residential_tests["primary"]].iloc[0]
+write_results(
+    "second_case",
+    {
+        "residential_avoided_percent": synthetic.avoided_percent,
+        "registered_p": primary["p"],
+        "p_floor": primary["floor"],
+        "backdating_max_percent": floor_table.loc["residential", "manufactured effect %"].max(),
+        "donors": len(donors),
+    },
+)
 
 # %% [markdown]
 # ---
@@ -737,8 +795,8 @@ plt.show()
 # finding.
 #
 # **The estimate rests on Idaho**, which carries 90% of the counterfactual.
-# That is defensible, since Idaho is the only permitted donor sharing
-# Washington's hydro supply and climate, and it is also the single most
+# That is defensible, since Idaho is among the few permitted donors with a
+# meaningful hydroelectric share, and it is also the single most
 # conservative of the 22 possible comparators, giving 3.6% against a median of
 # 19.6%. The other 21 are measuring convergence.
 #

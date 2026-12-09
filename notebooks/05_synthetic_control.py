@@ -76,6 +76,7 @@ from mvbaseline.inference import (
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
 from mvbaseline.predictors import build_predictors, standardise
+from mvbaseline.results import write_results
 from mvbaseline.seds import load_seds
 from mvbaseline.synth import _weights_from_v, fit_synthetic_control, fit_with_predictors
 
@@ -177,13 +178,15 @@ pd.concat(
 # the others: zero, to three decimal places.
 #
 # The `gap` column then needs reading carefully, because it looks better than
-# it is. Five of the ten predictors are matched almost exactly, and only one of
-# those five was paid for. The selected predictor is matched by construction,
+# it is. Six of the ten predictors are matched almost exactly, and only one of
+# those six was paid for. The selected predictor is matched by construction,
 # since the inner problem minimises its distance. The three outcome lags are
 # matched because they *are* the outcome: they are baseline sub-period means of
 # the series the outer objective is fitting, so any donor combination the outer
-# loop likes reproduces them automatically. Matching them is not evidence the
-# predictor set did anything.
+# loop likes reproduces them automatically. The gas and petroleum shares carry
+# no weight and are matched anyway, because the donor mix that fits the outcome
+# happens to share Washington's split on those two fuels. None of the six is
+# evidence the predictor set did anything.
 #
 # The predictors carrying genuinely independent information are the ones left
 # unmatched, and the gaps are large in standardised units:
@@ -308,8 +311,8 @@ budget_table
 # times a search was restarted is a property of the search.
 #
 # The one consolation is the direction. At the largest budget the two seeds
-# land 1.0 and 2.6 points from the outcome-path answer, having differed by 7.2
-# points at an intermediate budget. Where the search does best it comes closest
+# land 1.0 and 2.6 points from the outcome-path answer, having differed from
+# each other by 8.3 points at an intermediate budget. Where the search does best it comes closest
 # to the simpler specification, which is weak evidence that 38% is not an
 # artefact of the notebook `03` simplification.
 
@@ -480,7 +483,7 @@ pd.Series(
 #
 # That is the result. Before anything else is said about it, it is worth
 # working out exactly why a state whose industrial electricity fell 45% in one
-# year, more than any state in the sixty-year record, does not clear a
+# year, more than in any other year of its own sixty-year record, does not clear a
 # permutation test. There are two reasons and both are diagnosable.
 
 # %%
@@ -715,8 +718,8 @@ plt.show()
 # Moving the intervention into the baseline produces apparent effects ranging
 # from about minus 7% to plus 13%, in windows where nothing happened. The
 # method does not return zero on null data, which is exactly what notebook
-# `02` found for the Option C baseline and notebook `03` found when the same
-# procedure credited 39 untreated states with a double-digit median saving.
+# `02` found when its trend baseline credited 39 untreated states with a
+# double-digit median of apparent avoided energy use.
 #
 # This is more useful than it is discouraging. It establishes a scale. An
 # estimate of 13% from this design would be indistinguishable from the noise it
@@ -792,6 +795,29 @@ pd.Series(
 # the strongest evidence here. It is worth noticing that the firmest number in
 # a project about counterfactual estimation came from a capacity list and a
 # textbook conversion factor.
+
+# %% [markdown]
+# The headline numbers, written to `reports/results_synthetic_control.json` so
+# the README and the published site read them rather than retyping them.
+
+# %%
+write_results(
+    "synthetic_control",
+    {
+        "avoided_percent": outcomes[0]["avoided %"],
+        "annual_gap_billion_btu": outcomes[0]["annual gap, billion Btu"],
+        "registered_rank": registered.rank,
+        "registered_units": registered.n_units,
+        "registered_p": registered.p_value,
+        "p_floor": registered.smallest_attainable,
+        "avoided_rank": int(outcomes[0]["rank (avoided %)"]),
+        "backdating_max_percent": floor,
+        "deemed_low_billion_btu": deemed.low_billion_btu,
+        "deemed_high_billion_btu": deemed.high_billion_btu,
+        "gap_share_of_deemed_low_percent": implied / deemed.high_billion_btu * 100,
+        "gap_share_of_deemed_high_percent": implied / deemed.low_billion_btu * 100,
+    },
+)
 
 # %% [markdown]
 # ---

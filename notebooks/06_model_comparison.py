@@ -45,8 +45,9 @@
 # estimators, one table. Then the same eight under six different designs, to
 # see which of the two sources of disagreement is larger.
 #
-# `PLAN.md` predicted the answer: that the donor pool decision would dominate
-# the estimator choice. That prediction is tested here and it does not survive.
+# The project set out with a prediction: that the donor pool decision would
+# dominate the estimator choice. That prediction is tested here and, by the
+# typical shift, it does not survive.
 
 # %%
 import matplotlib.pyplot as plt
@@ -72,8 +73,10 @@ from mvbaseline.estimators import (
     trend_baseline_estimator,
     two_way_fixed_effects_estimator,
 )
+from mvbaseline.levers import paired_shifts, shifts_from, summarise_shifts
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
+from mvbaseline.results import read_results, write_results
 from mvbaseline.seds import load_seds, select_series
 from mvbaseline.synth import fit_synthetic_control
 
@@ -168,7 +171,7 @@ comparison = pd.DataFrame(
             "avoided %": result.avoided_percent,
             "annual gap, bBtu": -result.att,
             "baseline fit, % of level": result.pre_rmspe_percent,
-            "interval": (
+            "model interval, not inference": (
                 f"{result.interval[0]:.0f} to {result.interval[1]:.0f}"
                 if result.interval
                 else "none"
@@ -179,6 +182,12 @@ comparison = pd.DataFrame(
     ]
 ).set_index("estimator")
 comparison.round(2).sort_values("avoided %")
+
+# %% [markdown]
+# The structural time series is the only method that returns an interval of
+# its own, from its state-space model. It is shown as the model reports it,
+# and it is not inference: with one treated unit, the placebo tests in
+# notebook `05` are the only valid route to uncertainty.
 
 # %% [markdown]
 # ## Finding one: two of the eight are the same estimator
@@ -427,8 +436,8 @@ plt.show()
 # %% [markdown]
 # ## How much is the estimator, and how much is the design?
 #
-# The question `PLAN.md` posed. With a balanced grid it has an arithmetic
-# answer rather than a rhetorical one.
+# The question the project set out to answer. With a balanced grid it has an
+# arithmetic answer rather than a rhetorical one.
 
 # %%
 grand_mean = grid["avoided"].mean()
@@ -493,44 +502,132 @@ pd.concat(
 # ## Every design lever this project has measured, on one scale
 #
 # The grid above holds five levers. Earlier notebooks measured others that do
-# not fit in it, and the comparison is the point of the whole project.
+# not fit in it, and the comparison is the point of the whole project, so every
+# lever is put on the same measure (`mvbaseline.levers`).
+#
+# Each lever has a **default**, the choice this study made or the pooled version
+# of the same estimator, and the **alternatives** the project actually examined.
+# The measure is the absolute shift in the headline, in percentage points,
+# between each alternative and the default, summarised by its median and its
+# largest value. Two tempting measures are avoided on purpose. A range (largest
+# answer minus smallest) grows with the number of alternatives, so a lever with
+# 39 alternatives would outrank a two-way switch whatever their real influence.
+# A change in the average across estimators lets opposite movements cancel and
+# hides a single estimator moving a long way.
+#
+# The alternatives from notebooks `03` and `04` are read from the results files
+# those notebooks wrote, so nothing here is retyped.
 
 # %%
-levers = pd.Series(
-    {
-        "which single comparator, if using DiD (notebook 04)": 71.0,
-        "matching criterion, best vs runner-up (notebook 04)": 23.8,
-        "reporting period end, 2005 vs 2015": float(
-            abs(table["reporting to 2005"].mean() - table["reporting to 2015"].mean())
+donor_pool_results = read_results("donor_pool")
+did_results = read_results("did")
+distinct = [name for name in table.index if name != "interrupted time series"]
+registered_column = table.loc[distinct, "registered"]
+# The trend baseline uses no donors, so donor levers cannot move it; including
+# its zero shift would understate those levers.
+uses_donors = [name for name in distinct if name != "ASHRAE G14 baseline"]
+
+
+def from_prefix(results, prefix):
+    return [value for key, value in results.items() if key.startswith(prefix)]
+
+
+levers = pd.DataFrame(
+    [
+        summarise_shifts(
+            "which single comparator, if using DiD (notebook 04)",
+            "all 39 donors pooled (two-way fixed effects)",
+            shifts_from(did_results["twfe_avoided_percent"], from_prefix(did_results, "pairwise_")),
         ),
-        "which estimator, at the registered design": float(
-            table["registered"].max() - table["registered"].min()
+        summarise_shifts(
+            "which matching criterion picks the comparator (notebook 04)",
+            "all 39 donors pooled (two-way fixed effects)",
+            shifts_from(
+                did_results["twfe_avoided_percent"], from_prefix(did_results, "criterion_")
+            ),
         ),
-        "leave one donor out (notebook 03)": 11.6,
-        "outcome series, ESICB vs TEICB": float(
-            abs(table["registered"].mean() - table["secondary outcome"].mean())
+        summarise_shifts(
+            "which estimator, at the registered design",
+            "synthetic control",
+            shifts_from(
+                table.loc["synthetic control", "registered"],
+                registered_column.drop("synthetic control"),
+            ),
         ),
-        "scale-free vs level matching (notebook 03)": 4.8,
-        "dropping the top-weighted donor": float(
-            abs(table["registered"].mean() - table["drop top donor (PA)"].mean())
+        summarise_shifts(
+            "reporting period end, 2005 or 2015",
+            "2010, each estimator",
+            np.concatenate(
+                [
+                    paired_shifts(registered_column, table.loc[distinct, "reporting to 2005"]),
+                    paired_shifts(registered_column, table.loc[distinct, "reporting to 2015"]),
+                ]
+            ),
         ),
-        "donor pool exclusion rule, ADR-0003": float(
-            abs(table["registered"].mean() - table["unrestricted pool"].mean())
+        summarise_shifts(
+            "outcome series, ESICB or TEICB",
+            "ESICB, each estimator",
+            paired_shifts(registered_column, table.loc[distinct, "secondary outcome"]),
         ),
-    },
-    name="points of movement in the headline",
-).sort_values(ascending=False)
-levers.round(1).to_frame()
+        summarise_shifts(
+            "leave one weighted donor out (notebook 03)",
+            "registered synthetic control",
+            shifts_from(
+                donor_pool_results["registered_avoided_percent"],
+                from_prefix(donor_pool_results, "loo_"),
+            ),
+        ),
+        summarise_shifts(
+            "scale-free or level matching (notebook 03)",
+            "level matching, synthetic control",
+            shifts_from(
+                donor_pool_results["registered_avoided_percent"],
+                [donor_pool_results["scale_free_avoided_percent"]],
+            ),
+        ),
+        summarise_shifts(
+            "dropping the top-weighted donor",
+            "registered pool, each donor-based estimator",
+            paired_shifts(
+                registered_column[uses_donors], table.loc[uses_donors, "drop top donor (PA)"]
+            ),
+        ),
+        summarise_shifts(
+            "donor pool exclusion rule, ADR-0003",
+            "registered pool, each donor-based estimator",
+            paired_shifts(
+                registered_column[uses_donors], table.loc[uses_donors, "unrestricted pool"]
+            ),
+        ),
+    ]
+).set_index("lever")
+levers = levers.sort_values("median shift", ascending=False)
+estimator_rank = levers.index.get_loc("which estimator, at the registered design") + 1
+pool_rank = levers.index.get_loc("donor pool exclusion rule, ADR-0003") + 1
+print(
+    f"levers ranked by median shift: estimator choice {estimator_rank} of {len(levers)}, "
+    f"donor pool rule {pool_rank} of {len(levers)}"
+)
+levers.round(1)
 
 # %%
-fig, ax = plt.subplots(figsize=(9.5, 4.8), constrained_layout=True)
+fig, ax = plt.subplots(figsize=(9.5, 5.0), constrained_layout=True)
 
 colours = [
     PALETTE["emphasis"] if "estimator" in label else PALETTE["donor"] for label in levers.index
 ]
 positions = np.arange(len(levers))[::-1]
-ax.barh(positions, levers.to_numpy(), color=colours, height=0.68)
-for position, value in zip(positions, levers.to_numpy(), strict=True):
+ax.barh(positions, levers["median shift"].to_numpy(), color=colours, height=0.62)
+ax.scatter(
+    levers["largest shift"].to_numpy(),
+    positions,
+    marker="|",
+    s=160,
+    color=PALETTE["reference_line"],
+    label="largest shift",
+    zorder=3,
+)
+for position, value in zip(positions, levers["median shift"].to_numpy(), strict=True):
     ax.annotate(
         f"{value:.1f}",
         xy=(value, position),
@@ -541,32 +638,41 @@ for position, value in zip(positions, levers.to_numpy(), strict=True):
     )
 ax.set_yticks(positions)
 ax.set_yticklabels(levers.index, fontsize=9)
-ax.set_xlim(0, 80)
-ax.set_xlabel("points of movement in the headline estimate")
-ax.set_title("The estimator choice is the fourth largest lever in this study")
+ax.set_xlabel("absolute shift in avoided energy use from the default (percentage points)")
+ax.set_title(
+    f"By median shift the estimator choice is lever {estimator_rank} of {len(levers)}, "
+    f"the donor pool rule {pool_rank}"
+)
+ax.legend(loc="lower right", fontsize=9)
 fig.savefig(PATHS.figures / "compare_design_levers.png", dpi=200)
 plt.show()
 
 # %% [markdown]
-# **`PLAN.md`'s prediction is refuted, and precisely.** It expected the donor
-# pool decision to dominate the estimator choice. The donor pool exclusion
-# rule, the one this project wrote an ADR about and spent notebook `03`
-# defending, is the **smallest** lever on the list at about two points.
+# **The hypothesis this project set out to test is refuted, with one
+# qualification.** It expected the donor pool decision to dominate the
+# estimator choice. By median shift across the estimators that use donors, the
+# donor pool exclusion rule, the one this project wrote an ADR about and spent
+# notebook `03` defending, is the **smallest** lever on the list at 1.6 points,
+# against 6.0 for the choice of estimator. The qualification is its largest
+# shift: 12.8 points, from matrix completion, more than the estimator lever's
+# own worst case. The rule barely matters to most methods and a great deal to
+# one, which is the interaction the variance decomposition above already found.
 #
-# The broader claim survives in a different form. The estimator choice matters,
-# at fifteen points, and three design decisions matter more. Choosing a single
-# comparison state, which is what a two-period difference in differences asks
-# an analyst to do, moves the answer by seventy-one points, five times the
-# estimator spread. Nothing in a methods section usually records which state
-# was chosen or why.
+# Three levers move the answer more than the estimator does. Which outcome
+# series is reported comes first, at a median 13.6 points, partly because
+# industrial electricity and total industrial energy are different quantities.
+# Choosing a single comparison state, which is what a two-period difference in
+# differences asks an analyst to do, shifts the answer by a median 8.4 points
+# and up to 48.2. Nothing in a methods section usually records which state was
+# chosen or why.
 #
 # The reporting period deserves particular notice because it is the least
-# discussed of all of them. Ending in 2005 rather than 2015 moves the estimate
-# by 15.5 points, which is not meaningfully different from the 15.2 points the
-# entire choice of estimator is worth. Notebook `04` showed why: the effect
-# decays, and Washington is back inside the placebo band by 2010. An M&V report
-# that quietly picks a reporting window has made a decision the size of the one
-# it agonises over when choosing between synthetic control and difference in
+# discussed of all of them. Ending in 2005 or 2015 instead of 2010 shifts the
+# estimates by a median 7.5 points and up to 16.6, more than the choice of
+# estimator by the same measure. Notebook `04` showed why: the effect decays,
+# and Washington is back inside the placebo band by 2010. An M&V report that
+# quietly picks a reporting window has made a decision larger than the one it
+# agonises over when choosing between synthetic control and difference in
 # differences.
 
 # %% [markdown]
@@ -578,7 +684,7 @@ plt.show()
 # 62,000 billion Btu a year at published specific energy consumption. It
 # depends on no donor pool, no counterfactual and no estimator.
 #
-# An estimate whose annual gap exceeds that range is claiming more energy saved
+# An estimate whose annual gap exceeds that range is claiming more avoided energy
 # than the curtailed plants could physically have consumed.
 
 # %%
@@ -643,12 +749,28 @@ secondary_column.round(2)
 # lives where it is not.
 
 # %% [markdown]
+# The headline numbers, written to `reports/results_model_comparison.json` so
+# the README and the published site read them rather than retyping them.
+
+# %%
+write_results(
+    "model_comparison",
+    {
+        "estimators": len(fitted),
+        "designs": len(designs),
+        "estimator_spread_points": float(table["registered"].max() - table["registered"].min()),
+        "fit_effect_correlation": correlation,
+    },
+)
+
+# %% [markdown]
 # ---
 # ## Closing
 #
-# **Finding:** the estimator choice is worth about fifteen percentage points
-# and is the fourth largest lever in the study. Design decisions above it in
-# the ranking are the ones least likely to appear in a methods section.
+# **Finding:** the estimator choice shifts the headline by a median 6.0
+# percentage points from the synthetic control, and up to 10.8, which makes it
+# the fourth of nine design levers on one common measure. The levers above it
+# are the ones least likely to appear in a methods section.
 #
 # **Seven distinct estimators, not eight.** The interrupted time series with a
 # level and slope shift is algebraically the ASHRAE Guideline 14 trend
@@ -659,8 +781,8 @@ secondary_column.round(2)
 # methods the correlation between baseline fit and reported effect is 0.78.
 # Methods with no comparison group, and the one that has a comparison group but
 # weights it equally, fit the baseline worst and report about 49%. Methods that
-# choose donor weights to reproduce the baseline report 34% to 38%. Roughly
-# eleven of the fifteen points is that single distinction, which notebook `04`
+# choose donor weights to reproduce the baseline report 34% to 38%. About
+# 12.5 of the 15.2 points is that single distinction, which notebook `04`
 # had already isolated as a pre-trend the design either corrects or charges to
 # the intervention.
 #
@@ -668,15 +790,16 @@ secondary_column.round(2)
 # explains more than either.** Estimator 21%, design 28%, interaction and
 # residual 51%. There is no uniformly robust method and no design that makes
 # the method safe, so a sensitivity analysis that varies only the estimator
-# understates the uncertainty by about half.
+# sees about a fifth of the variation in the grid.
 #
-# **The prediction in `PLAN.md` is refuted.** The donor pool exclusion rule
-# turns out to be the smallest lever measured, at 2.1 points. What dominates
-# instead is choosing a single comparison state, at seventy-one points, and the
-# reporting period end date, at 15.5. Both are routinely left unrecorded.
+# **The registered hypothesis is refuted, with a qualification.** By median
+# shift the donor pool exclusion rule is the smallest lever measured, at 1.6
+# points, but it moves matrix completion by 12.8. What dominates instead is the
+# outcome series, the single comparison state and the reporting period end
+# date, which are routinely left unrecorded.
 #
 # **An external bound rejects the top of the range.** Two of the seven methods,
-# the trend baseline and two-way fixed effects, imply an annual saving larger
+# the trend baseline and two-way fixed effects, imply annual avoided energy use larger
 # than the deemed load of every smelter Washington shut, which is impossible
 # regardless of how the estimate was produced. They are the same methods the
 # fit-versus-effect relationship identified, reached by an argument that shares
