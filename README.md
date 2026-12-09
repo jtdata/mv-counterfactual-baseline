@@ -272,6 +272,10 @@ level: synthetic difference in differences, two-way fixed effects and the
 structural time series, all among the higher estimates. The three lowest,
 including the synthetic control, do not. Washington's own ratio barely moves
 across methods; what moves is how each method treats the 39 placebo states.
+Across all 42 cells of the estimator and design grid, the registered test
+rejects in 16, clustered by estimator and reporting window, while Washington is
+extreme on avoided energy use in 39. Every variant in notebooks `03`, `04`,
+`06` and `07` now carries the same placebo test.
 
 **An external bound rejects the top of the range.** The trend baseline and
 two-way fixed effects imply annual avoided energy use of 109% to 111% of the

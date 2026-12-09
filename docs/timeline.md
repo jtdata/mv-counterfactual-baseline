@@ -50,15 +50,22 @@ the evidence covers all of it.
 - [x] Treatment date, donor pool and outcome fixed by ADR before first estimate
   - ADR-0002, 0003 and 0004 were committed in `17d69c7` (2026-09-07 15:21),
     before the first estimator module in `34839ff` (17:31 the same day).
-- [ ] Placebo inference reported alongside every point estimate
-  - Nearly. Every estimator's headline estimate now carries placebo inference
-    on the registered statistic: the trend baseline (`02`, `06`), two-way fixed
-    effects (`04`, `06`), every estimator in the comparison table (`06`), the
-    synthetic control (`05`) and the second case (`07`). Still without a
-    p-value are the sensitivity variants: single comparators and the
-    drift-adjusted estimate in `04`, the design grid in `06`, and the two-way
-    fixed effects and drift-adjusted figures in `07`. They are presented as
-    sensitivity, not as estimates; tick this if that scope is accepted.
+- [x] Placebo inference reported alongside every point estimate
+  - Every estimate and every variant carries a placebo test on the statistic
+    registered for its notebook, added 2026-12-09: the donor-pool, metric,
+    outcome and leave-one-out variants in `03`; all 39 single comparators,
+    the matching-criterion picks, the two-way fixed effects coefficient and
+    the drift-adjusted estimate in `04`; every estimator and all 42 cells of
+    the design grid in `06`; and the two-way fixed effects, drift-adjusted,
+    leave-one-out and single-comparator variants in `07`. Estimates with no
+    counterfactual path (the bare coefficient and the drift-adjusted figure)
+    are tested on avoided energy use, and say so, as are the single-unit
+    routine-adjustment variants in `02`.
+  - One exception, by choice: the ADR-0005 predictor specification in `05`,
+    which was rejected on its own specification test, has no placebo test.
+    Each of its fits runs a nested optimiser, so a 40-unit placebo run would
+    add several minutes per search budget to test an estimate the notebook
+    does not use.
 - [x] Both outcome series carried through, not just the flattering one
   - Notebooks `01` to `06` carry industrial electricity and total industrial
     energy; `02` gained the total-energy test on 2026-12-09. Notebook `07`
