@@ -163,6 +163,9 @@ blockquote.callout-finding > p:first-child > strong:first-child { color: var(--f
 .stat-num .naive { color: var(--naive); }
 .stat-num .honest { color: var(--honest); }
 .stat-num .arrow { color: #9AA4B0; font-weight: 400; margin: 0 3px; }
+.stat-words { display: block; font: 600 15px/1.3 var(--sans); color: var(--ink, #1A2230);
+  margin-top: 2px; }
+.stat-words.before { margin: 0 0 2px; }
 .stat-label { display: block; font-size: 13px; line-height: 1.45; color: var(--muted);
   margin-top: 7px; }
 .stat-src { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }

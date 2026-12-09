@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Difference in differences and the event study | What did the aluminum shutdown actually avoid?</title>
-<meta name="description" content="The comparison group: Donor pool, spillover and parallel trends. Washington avoided 38% of its industrial electricity after the 2001 aluminum smelter curtailment, estimated against a synthetic control with placebo inference, and a measurement of how much of that answer the design decides.">
+<title>Difference in differences and the event study | A good baseline fit can still invent savings</title>
+<meta name="description" content="Building the comparison group: Donor pool, spillover and parallel trends. Washington avoided 38% of its industrial electricity after the 2001 aluminum smelter curtailment, estimated against a synthetic control with placebo inference, and a measurement of how much of that answer the design decides.">
 <meta name="author" content="JT Moeller">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Difference in differences and the event study | What did the aluminum shutdown actually avoid?">
-<meta property="og:description" content="The comparison group: Donor pool, spillover and parallel trends. Washington avoided 38% of its industrial electricity after the 2001 aluminum smelter curtailment, estimated against a synthetic control with placebo inference, and a measurement of how much of that answer the design decides.">
+<meta property="og:title" content="Difference in differences and the event study | A good baseline fit can still invent savings">
+<meta property="og:description" content="Building the comparison group: Donor pool, spillover and parallel trends. Washington avoided 38% of its industrial electricity after the 2001 aluminum smelter curtailment, estimated against a synthetic control with placebo inference, and a measurement of how much of that answer the design decides.">
 <meta property="og:url" content="https://jtdata.github.io/mv-counterfactual-baseline/04_did_and_event_study.html">
 <meta property="og:image" content="https://jtdata.github.io/mv-counterfactual-baseline/assets/donor_pool_synthetic_path.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,14 +22,14 @@
 <nav id="site-nav" aria-label="Site">
   <input type="checkbox" id="nav-toggle" class="vh">
   <div class="navhead">
-    <a class="brand" href="index.html">What did the aluminum shutdown actually avoid?</a>
+    <a class="brand" href="index.html">A good baseline fit can still invent savings</a>
     <label for="nav-toggle" class="btn menu-btn">Menu</label>
   </div>
   <div class="navbody">
     <div class="sub">A counterfactual baseline case study. Every number is computed by
     the notebook it appears in.</div>
     <ol><li><a class="item" href="index.html">Summary and headline results</a></li></ol>
-    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The question and the data</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_data_and_traps.html"><span class="num">01</span>Data and the traps in SEDS</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">Baselines that pass and still mislead</span></div><ol><li><a class="item" href="02_naive_baselines.html"><span class="num">02</span>The naive baselines, wrong on purpose</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">The comparison group</span></div><ol><li><a class="item" href="03_donor_pool.html"><span class="num">03</span>The donor pool</a></li><li><a class="item active" href="04_did_and_event_study.html"><span class="num">04</span>Difference in differences and the event study</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">The estimate and its inference</span></div><ol><li><a class="item" href="05_synthetic_control.html"><span class="num">05</span>Synthetic control, with the inference</a></li></ol><div class="chapter"><span class="k">Chapter 5</span><span class="t">Estimator versus design</span></div><ol><li><a class="item" href="06_model_comparison.html"><span class="num">06</span>Does the answer depend on the estimator or on the design?</a></li></ol><div class="chapter"><span class="k">Chapter 6</span><span class="t">A second case, and a null</span></div><ol><li><a class="item" href="07_second_case.html"><span class="num">07</span>A second case: does the method work when the effect is small?</a></li><li><a class="item" href="08_utility_level_case.html"><span class="num">08</span>A utility-level design for Initiative 937</a></li></ol>
+    <div class="chapter"><span class="k">Chapter 1</span><span class="t">Setting the terms</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_data_and_traps.html"><span class="num">01</span>Data and the traps in SEDS</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">Baselines that pass and still mislead</span></div><ol><li><a class="item" href="02_naive_baselines.html"><span class="num">02</span>The naive baselines, wrong on purpose</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">Building the comparison group</span></div><ol><li><a class="item" href="03_donor_pool.html"><span class="num">03</span>The donor pool</a></li><li><a class="item active" href="04_did_and_event_study.html"><span class="num">04</span>Difference in differences and the event study</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">How sure is 38.3%?</span></div><ol><li><a class="item" href="05_synthetic_control.html"><span class="num">05</span>Synthetic control, with the inference</a></li></ol><div class="chapter"><span class="k">Chapter 5</span><span class="t">Estimator versus design</span></div><ol><li><a class="item" href="06_model_comparison.html"><span class="num">06</span>Does the answer depend on the estimator or on the design?</a></li></ol><div class="chapter"><span class="k">Chapter 6</span><span class="t">Initiative 937, by state and by utility</span></div><ol><li><a class="item" href="07_second_case.html"><span class="num">07</span>A second case: does the method work when the effect is small?</a></li><li><a class="item" href="08_utility_level_case.html"><span class="num">08</span>A utility-level design for Initiative 937</a></li></ol>
     <div class="grouplabel">Reusable artifacts</div>
     <ol><li><a class="item" href="checklist.html">The portable checklist</a></li><li><a class="item" href="decisions.html">Decision records (ADRs)</a></li>
       <li><a class="item" href="index.html#reproducing">Reproduce it</a></li>
@@ -44,9 +44,9 @@
   </div>
 </nav>
 <div id="site-main">
-<div class="page-top"><span class="crumb">Chapter 3 &middot; <b>The comparison group</b> &middot; part 2 of 2</span><button class="btn" id="code-toggle" type="button" aria-pressed="false">Show all code</button></div>
+<div class="page-top"><span class="crumb">Chapter 3 &middot; <b>Building the comparison group</b> &middot; part 2 of 2</span><button class="btn" id="code-toggle" type="button" aria-pressed="false">Show all code</button></div>
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7110d59b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=be8e6fcb">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -57,7 +57,7 @@
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=23185add">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=92921f3f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -76,7 +76,7 @@ that dates the effect. Charts in <code>reports/figures/</code>.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5adb7ef7">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=12d73c6b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
