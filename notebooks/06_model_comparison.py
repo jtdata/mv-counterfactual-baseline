@@ -29,7 +29,7 @@
 # and reported effect, and a ranking of every design lever measured anywhere in
 # this project. Charts in `reports/figures/`.
 #
-# **Runtime:** About ten minutes, almost all of it the placebo refits of
+# **Runtime:** About 25 minutes on a laptop, almost all of it the placebo refits of
 # synthetic difference in differences across the design grid.
 #
 # ---
