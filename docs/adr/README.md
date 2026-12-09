@@ -28,4 +28,4 @@ opened.
 | [0006](0006-test-statistic-registered-before-the-second-case.md) | Test statistic registered before the second case is opened | Accepted | 2026-09-08 |
 | [0007](0007-second-case-design-initiative-937.md) | The design for the second case, Initiative 937 | Accepted | 2026-09-08 |
 | [0008](0008-validation-standard-mapped-to-a-counterfactual-design.md) | The validation standard, mapped to a one-treated-unit counterfactual design | Accepted | 2026-12-09 |
-| [0009](0009-utility-level-design-for-initiative-937.md) | A utility-level design for Initiative 937, registered before the data is fetched | Proposed | 2026-12-09 |
+| [0009](0009-utility-level-design-for-initiative-937.md) | A utility-level design for Initiative 937, registered before the data is fetched | Accepted | 2026-12-09 |
