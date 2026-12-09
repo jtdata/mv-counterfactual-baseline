@@ -22,7 +22,7 @@ write UNKNOWN.
 - **Licence / terms:** <exact terms; state whether redistribution is permitted>
 - **Retrieved:** YYYY-MM-DD
 - **Files used:** <filenames and sizes>
-- **Redistributed in this repo:** No, fetched by `churnval fetch <name>`
+- **Redistributed in this repo:** No, fetched by `mvbaseline fetch <name>`
 
 ## Shape
 

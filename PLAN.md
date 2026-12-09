@@ -7,6 +7,14 @@ methods, on public data.
 This document is the plan, not the project. It is deleted or moved to
 `docs/` once the repo is scaffolded.
 
+> **Framing note, 2026-12-07.** Section 3 below calls this "Option C at economy
+> scale". That understates how far the setting is from usual M&V practice: a
+> state rather than a facility, annual data, a curtailment rather than an
+> efficiency measure, no weather model, and a comparison-group counterfactual.
+> The README section "How this fits M&V, and where it does not" now states the
+> fit and its limits, and supersedes the framing here. The plan is otherwise
+> left as written.
+
 ---
 
 ## 1. The event: 2001, not 1999

@@ -16,7 +16,7 @@ Read, in this order, and do not skip any of them:
   ADR; propose superseding it if you disagree
 - The previous notebook in the sequence, so you inherit its outputs and its
   closing finding
-- Any module in `src/churnval/` you are about to change
+- Any module in `src/mvbaseline/` you are about to change
 
 Then state, in under ten lines: the question this notebook answers, what it
 consumes, what it produces, which modules you expect to add or change, and

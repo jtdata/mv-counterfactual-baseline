@@ -2,13 +2,27 @@
 
 ## What this project is
 
-A measurement and verification study: estimate avoided industrial electricity
-use in Washington after the 2001 Pacific Northwest aluminum smelter
-curtailment, against a counterfactual baseline. Track A of the portfolio.
+A counterfactual baseline study at state-economy scale that borrows the
+measurement and verification frame: estimate avoided industrial electricity use
+in Washington after the 2001 Pacific Northwest aluminum smelter curtailment,
+against a baseline built from a comparison group of other states. Track A of
+the portfolio.
+
+It is **not** building-scale M&V, and the prose must never imply it is. The
+unit is a state, the data is annual, the intervention is a curtailment rather
+than an efficiency measure, there is no weather model, and the counterfactual
+comes from donor states rather than the unit's own history. The README section
+"How this fits M&V, and where it does not" is the canonical statement of that;
+keep every other description consistent with it. Call the result avoided energy
+use, never savings in the efficiency sense.
 
 The deliverable is a defensible number with its uncertainty, and a comparison
-that shows **the donor pool decision matters more than the estimator choice**.
-Everything else exists to make that credible.
+that tests the registered hypothesis that **the donor pool decision matters more
+than the estimator choice**. Notebook `06` refuted it by median shift: the donor pool rule is
+the smallest design lever measured, though it moves matrix completion by 12.8
+points, and three other design decisions move the answer more than the
+estimator does. Report it as refuted, never as shown.
+Everything else exists to make the number and that comparison credible.
 
 Read `docs/timeline.md` for the notebook sequence and `docs/adr/README.md` for
 decisions already settled.

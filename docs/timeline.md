@@ -5,7 +5,7 @@ to the next.
 
 | # | Notebook | Question it answers | Produces |
 |---|---|---|---|
-| 00 | `00_problem_definition` | What are we measuring, over what periods, and against what baseline? | The M&V frame (IPMVP Option C), the period diagram, the estimand in words, the constants in `config.py` |
+| 00 | `00_problem_definition` | What are we measuring, over what periods, and against what baseline? | The M&V frame (borrowed from IPMVP Option C) and where it stops fitting, the period diagram, the estimand in words, the constants in `config.py` |
 | 01 | `01_data_and_traps` | What is in SEDS, and how does it mislead? | The analysis panel at `data/processed/panel.parquet`; the double-counting demonstration; the outcome choice; the donor-screening evidence `03` argues from |
 | 02 | `02_naive_baselines` | What do the standard single-unit methods report? | Pre versus post difference; an ASHRAE Guideline 14 regression baseline with CV(RMSE) and NMBE. Both wrong on purpose |
 | 03 | `03_donor_pool` | Which states may build the counterfactual? | The spillover argument; the first synthetic control; the measured bias from a contaminated pool under two matching metrics; the leave-one-out evidence that 39 donors on 30 baseline years leaves the weights unidentified |
@@ -22,8 +22,9 @@ uses it, recorded as its own ADR, in `05`.
 ## Working order
 
 Build `00` through `03` before any estimate is produced. The donor pool
-decision in `03` determines the headline, so it is settled and recorded
-(ADR-0003) before `05` runs. `06` is the payoff and should not be started until
+decision in `03` was expected to determine the headline, so it was settled and
+recorded (ADR-0003) before `05` ran. Notebook `06` later found it one of the
+smaller levers. `06` is the payoff and should not be started until
 `05`'s single specification is trustworthy.
 
 `07` is a genuinely different test: a small effect that may be zero. It came
@@ -31,8 +32,7 @@ back a null and is published as one. Its design is ADR-0007 and its test
 statistic ADR-0006, both written before that data was opened, because notebook
 `05` had found the statistic worth an order of magnitude in the p-value.
 
-All seven notebooks are written. What remains is operational rather than
-analytical: build and publish the site, and push the repository.
+All eight notebooks, `00` to `07`, are written and run.
 
 ## Definition of done
 
