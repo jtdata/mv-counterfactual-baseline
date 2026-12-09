@@ -29,7 +29,8 @@
 # and reported effect, and a ranking of every design lever measured anywhere in
 # this project. Charts in `reports/figures/`.
 #
-# **Runtime:** About a minute.
+# **Runtime:** Three to four minutes, most of it the placebo refits of
+# synthetic difference in differences.
 #
 # ---
 #
@@ -73,6 +74,7 @@ from mvbaseline.estimators import (
     trend_baseline_estimator,
     two_way_fixed_effects_estimator,
 )
+from mvbaseline.inference import permutation_p_value, placebo_for_estimator
 from mvbaseline.levers import paired_shifts, shifts_from, summarise_shifts
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
@@ -434,6 +436,78 @@ fig.savefig(PATHS.figures / "compare_grid.png", dpi=200)
 plt.show()
 
 # %% [markdown]
+# ## Does each estimate survive a placebo test?
+#
+# The table above gives seven point estimates and no inference, and with one
+# treated unit no estimator here has a valid standard error. So each one goes
+# through the permutation test notebook `05` applied to the synthetic control:
+# refit it with each of the 39 donors standing in as the treated state,
+# Washington left out of every placebo's donor pool, and rank Washington among
+# the 40.
+#
+# The statistic is fixed here, before the result is seen, and it is the one
+# registered for notebooks `00` to `06`: the unsigned RMSPE ratio, computed on
+# each estimator's own counterfactual path. Beside it, as diagnosis only, is the
+# rank on avoided energy use. The interrupted time series is left out because
+# it is the trend baseline. The question is whether the methods that fit the
+# baseline worst, and report the largest effects, also look the most
+# significant.
+
+# %%
+distinct_estimators = [name for name in ESTIMATORS if name != "interrupted time series"]
+inference_rows = []
+for name in distinct_estimators:
+    placebos = placebo_for_estimator(levels, "WA", registered, pre, post, ESTIMATORS[name])
+    ratio_test = permutation_p_value(placebos, "rmspe_ratio")
+    effect_test = permutation_p_value(placebos, "avoided_percent")
+    inference_rows.append(
+        {
+            "estimator": name,
+            "avoided %": comparison.loc[name, "avoided %"],
+            "baseline fit, % of level": comparison.loc[name, "baseline fit, % of level"],
+            "units fitted": ratio_test.n_units,
+            "Washington's ratio": ratio_test.statistic,
+            "median placebo ratio": float(
+                placebos.loc[~placebos["is_treated"], "rmspe_ratio"].median()
+            ),
+            "RMSPE ratio rank": ratio_test.rank,
+            "registered p": ratio_test.p_value,
+            "avoided % rank": effect_test.rank,
+            "p on avoided %": effect_test.p_value,
+            "floor": ratio_test.smallest_attainable,
+        }
+    )
+estimator_inference = (
+    pd.DataFrame(inference_rows).set_index("estimator").sort_values("avoided %", ascending=False)
+)
+estimator_inference.round(3)
+
+# %% [markdown]
+# **Significance tracks the estimator, not the truth, and here it points the
+# wrong way.** Three methods reject at the 10% level on the registered
+# statistic: synthetic difference in differences (p = 0.025), two-way fixed
+# effects (0.050) and the structural time series (0.075). All three are in the
+# group reporting 43.7% or more. The three lowest estimates, synthetic control,
+# augmented synthetic control and matrix completion at 33.9% to 38.3%, do not
+# come close (0.275 to 0.550). The trend baseline is the exception in the high
+# group, at 0.200.
+#
+# Washington is not what changes. Its own ratio stays between 5.4 and 7.3 under
+# every method. What changes is the placebo distribution: the median placebo
+# ratio runs from 1.0 under synthetic difference in differences to 6.3 under
+# matrix completion. The ratio divides reporting-period error by baseline
+# error, so a method built to fit each state's baseline closely, as augmented
+# synthetic control and matrix completion are, is consistent with giving every
+# placebo a small denominator and a large ratio, and Washington then stands
+# out less. Inference here measures how a method treats all 40 states. It
+# cannot see the pre-trend bias that notebook `04` found, because that bias is
+# in Washington's estimate alone.
+#
+# On avoided energy use Washington ranks first or second under every method,
+# which is the one result that holds across all seven. It is reported as
+# diagnosis, as in notebook `05`, not as the registered test.
+
+# %% [markdown]
 # ## How much is the estimator, and how much is the design?
 #
 # The question the project set out to answer. With a balanced grid it has an
@@ -760,6 +834,10 @@ written = write_results(
         "designs": len(designs),
         "estimator_spread_points": float(table["registered"].max() - table["registered"].min()),
         "fit_effect_correlation": correlation,
+        **{
+            f"registered_p_{name}": estimator_inference.loc[name, "registered p"]
+            for name in estimator_inference.index
+        },
     },
 )
 print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
@@ -786,6 +864,12 @@ print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 # 12.5 of the 15.2 points is that single distinction, which notebook `04`
 # had already isolated as a pre-trend the design either corrects or charges to
 # the intervention.
+#
+# **Inference does not rescue the comparison.** Put through the same placebo
+# test, three of the seven reject at the 10% level on the registered statistic,
+# and all three are among the higher estimates; the three lowest do not. What
+# moves the p-value is how each method treats the 39 placebo states, not how
+# right it is about Washington.
 #
 # **Design explains more of the grid than the estimator, and the interaction
 # explains more than either.** Estimator 21%, design 28%, interaction and

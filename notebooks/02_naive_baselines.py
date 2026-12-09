@@ -61,6 +61,7 @@ from mvbaseline.config import (
     PATHS,
     REPORTING_END,
     REPORTING_START,
+    SECONDARY_OUTCOME_MSN,
     TREATMENT_YEAR,
 )
 from mvbaseline.engineering import (
@@ -204,7 +205,7 @@ summary = (
     .loc[["10%", "50%", "90%", "max"]]
     .round(1)
 )
-print("Apparent savings reported for states where the true effect is zero:\n")
+print("Apparent avoided energy use reported for states where the true effect is zero:\n")
 summary
 
 # %% [markdown]
@@ -243,6 +244,56 @@ print(
 # A wider interval around a mis-centred estimate does not recover the truth,
 # it just makes the wrongness less falsifiable.
 
+
+# %% [markdown]
+# ## The same test on the secondary outcome
+#
+# This repo carries both registered outcomes, industrial electricity (`ESICB`)
+# and total industrial energy (`TEICB`), so that no finding rests on whichever
+# series happens to show it best. The test above is a claim about the method,
+# not about electricity, so it should hold on both. The cell runs the identical
+# procedure on total industrial energy and sets the two side by side.
+
+# %%
+secondary = panel[panel["msn"] == SECONDARY_OUTCOME_MSN].pivot_table(
+    index="year", columns="state", values="value"
+)
+
+
+def method_test(matrix):
+    washington = trend_baseline(matrix["WA"], pre, post)
+    fits = [trend_baseline(matrix[s], pre, post) for s in donors]
+    donor_avoided = np.array([fit.avoided_percent for fit in fits])
+    return {
+        "Washington avoided %": washington.avoided_percent,
+        "Washington CV(RMSE) %": washington.cv_rmse,
+        "Washington passes Guideline 14": washington.passes_monthly_guidance(),
+        "donors passing Guideline 14": sum(fit.passes_monthly_guidance() for fit in fits),
+        "donor median avoided %": float(np.median(donor_avoided)),
+        "donors above 20% avoided": int((donor_avoided > 20).sum()),
+        "Washington's percentile among donors": (donor_avoided < washington.avoided_percent).mean()
+        * 100,
+    }
+
+
+both_outcomes = pd.DataFrame(
+    {OUTCOME_MSN: method_test(wide), SECONDARY_OUTCOME_MSN: method_test(secondary)}
+)
+both_outcomes
+
+# %% [markdown]
+# **The finding holds on total industrial energy, and it is weaker there.**
+# Thirty-five of the 39 untreated states pass Guideline 14, one more than on
+# electricity, and the same baseline still credits the median state with 8.0%
+# avoided energy against 12.5% on electricity. Washington's own baseline passes
+# too and reports 28.1%.
+#
+# The difference that matters is the last row. On electricity Washington sits
+# above every placebo. On total industrial energy it sits at the 90th
+# percentile: four states where nothing happened report more avoided energy
+# than Washington does. The trend baseline cannot tell the treated state from
+# the untreated ones on this series, which is a sharper version of the same
+# warning, not a different one.
 # %%
 fig, ax = plt.subplots(figsize=(9.5, 4.6))
 ax.hist(placebo["option_c"], bins=18, color=PALETTE["donor"], edgecolor="white", zorder=2)
@@ -547,6 +598,12 @@ written = write_results(
         "donors_passing_g14": int(placebo["passes_g14"].sum()),
         "donors": len(placebo),
         "donor_median_avoided_percent": placebo["option_c"].median(),
+        "secondary_donors_passing_g14": both_outcomes.loc[
+            "donors passing Guideline 14", SECONDARY_OUTCOME_MSN
+        ],
+        "secondary_donor_median_avoided_percent": both_outcomes.loc[
+            "donor median avoided %", SECONDARY_OUTCOME_MSN
+        ],
     },
 )
 print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
@@ -560,7 +617,9 @@ print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 # Guideline 14's monthly guidance. Neither can be trusted, and the reason is
 # demonstrable rather than theoretical: applied unchanged to 39 states where
 # the true effect is zero, the same baseline reports a double-digit median
-# saving and clears the same fit criteria for almost all of them.
+# saving and clears the same fit criteria for almost all of them. On total
+# industrial energy the same holds with a smaller median, 8.0%, and Washington
+# no longer stands above every untreated state.
 #
 # Guideline 14's statistics validate the baseline model's description of the
 # baseline period. They are silent on whether projecting it forward yields an

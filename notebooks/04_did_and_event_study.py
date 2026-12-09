@@ -62,7 +62,10 @@ from mvbaseline.did import (
     pairwise_did,
     parallel_trends_slope,
     two_way_fixed_effects,
+    two_way_placebo,
 )
+from mvbaseline.estimators import two_way_fixed_effects_estimator
+from mvbaseline.inference import permutation_p_value, placebo_for_estimator
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
 from mvbaseline.results import write_results
@@ -437,6 +440,83 @@ estimates.to_frame()
 # control puts the correction in the baseline.
 
 # %% [markdown]
+# ## Does the panel estimate survive a placebo test?
+#
+# The 49.1% above has no standard error, and with one treated unit it should
+# not have one: there is nothing to cluster on. The honest substitute is the
+# one notebook `05` uses for the synthetic control. Refit the same estimator
+# with each donor standing in as the treated state, Washington left out of
+# every placebo's controls, and see where Washington ranks.
+#
+# The test statistic is fixed here, before the result is seen. For notebooks
+# `00` to `06` the registered statistic is the unsigned RMSPE ratio: the
+# reporting-period error over the baseline error. The coefficient itself has no
+# counterfactual path to compute that ratio from, so the ratio is taken from
+# the same estimator expressed as a path (`two_way_fixed_effects_estimator`,
+# the version notebook `06` compares). Beside it, as diagnosis only, is the rank
+# of the coefficient's own avoided energy use.
+#
+# One caution before the numbers. A placebo test asks whether Washington's
+# answer is unusual among states run through the same procedure. It does not
+# ask whether the procedure is unbiased, and the drift found above biases every
+# state's estimate, not only Washington's.
+
+# %%
+coefficient_placebos = two_way_placebo(wide, "WA", donors, pre, post)
+path_placebos = placebo_for_estimator(
+    wide, "WA", donors, pre, post, two_way_fixed_effects_estimator
+)
+twfe_tests = pd.DataFrame(
+    [
+        {
+            "statistic": label,
+            "Washington's value": result.statistic,
+            "rank": f"{result.rank} of {result.n_units}",
+            "p-value": result.p_value,
+            "smallest attainable": result.smallest_attainable,
+        }
+        for label, result in (
+            ("RMSPE ratio (registered)", permutation_p_value(path_placebos, "rmspe_ratio")),
+            (
+                "avoided energy use, % (diagnosis)",
+                permutation_p_value(coefficient_placebos, "avoided_percent"),
+            ),
+        )
+    ]
+).set_index("statistic")
+leaders = pd.DataFrame(
+    {
+        "highest RMSPE ratio": path_placebos["rmspe_ratio"].nlargest(3).index,
+        "its avoided %": path_placebos.loc[
+            path_placebos["rmspe_ratio"].nlargest(3).index, "avoided_percent"
+        ].to_numpy(),
+        "highest avoided %": coefficient_placebos["avoided_percent"].nlargest(3).index,
+        "avoided %": coefficient_placebos["avoided_percent"].nlargest(3).to_numpy(),
+    },
+    index=pd.Index([1, 2, 3], name="rank"),
+)
+print(twfe_tests.round(3).to_string(), end="\n\n")
+leaders.round(1)
+
+# %% [markdown]
+# **The panel estimate ranks second, and the units ahead of it are the
+# finding.** Washington is second of 40 on both statistics, p = 0.05 against a
+# floor of 0.025, so neither test rejects at the conventional level.
+#
+# On the registered RMSPE ratio the state ahead is Nebraska, whose consumption
+# *rose* against its counterfactual. The unsigned ratio rewards any large
+# departure in either direction, the weakness notebook `05` diagnoses in full.
+#
+# On the coefficient's own avoided energy use the state ahead is New York, an
+# untreated state that two-way fixed effects credits with 50.8% avoided energy,
+# more than Washington. That is the equal weighting at work. Every state's
+# counterfactual is the donor average, so a state whose industrial electricity
+# fell faster than that average over the same years is credited with a large
+# effect for nothing. The placebo test does catch the procedure, but only
+# indirectly: it shows an untreated state beating the treated one, not that
+# Washington's own number is inflated by the drift.
+
+# %% [markdown]
 # ## When did it happen?
 #
 # The two-period estimator collapses thirty baseline years and ten reporting
@@ -683,6 +763,8 @@ written = write_results(
     "did",
     {
         "twfe_avoided_percent": twfe.avoided_percent,
+        "twfe_registered_p": twfe_tests.loc["RMSPE ratio (registered)", "p-value"],
+        "twfe_avoided_p": twfe_tests.loc["avoided energy use, % (diagnosis)", "p-value"],
         **{f"pairwise_{state}": value for state, value in avoided.items()},
         **{f"criterion_{row['criterion']}": row["its answer"] for row in picks},
     },
@@ -714,8 +796,11 @@ print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 #
 # **Whether to average.** Two-way fixed effects across all 39 gives 49.1%, and
 # it is exactly the unweighted mean of those 39 pairwise estimates, which a
-# test asserts to nine decimal places. The panel regression is an averaging device, not a
-# source of new information, and it weights Alaska the same as Pennsylvania.
+# test asserts to nine decimal places. The panel regression is an averaging
+# device, not a source of new information, and it weights Alaska the same as
+# Pennsylvania. Put through a placebo test it ranks second of 40 (p = 0.05),
+# behind New York on its own avoided energy use: an untreated state that the
+# same equal weighting credits with more than Washington.
 #
 # **The design fails its own testable assumption.** Washington drifts downward
 # against the donor average at 0.93 log points a year across the whole
@@ -747,6 +832,6 @@ print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 # persisted at full size for a decade is not supported.
 #
 # **Next:** `05_synthetic_control` returns to the estimator from notebook `03`
-# and does the inference properly: placebo in space and in time, the RMSPE
+# and does the full inference: placebo in space and in time, the RMSPE
 # ratio and its permutation p-value, leave-one-out, and a predictor set chosen
 # under its own ADR rather than the bare outcome path.
