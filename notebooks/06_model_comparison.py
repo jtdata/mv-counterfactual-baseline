@@ -29,8 +29,8 @@
 # and reported effect, and a ranking of every design lever measured anywhere in
 # this project. Charts in `reports/figures/`.
 #
-# **Runtime:** Three to four minutes, most of it the placebo refits of
-# synthetic difference in differences.
+# **Runtime:** About ten minutes, almost all of it the placebo refits of
+# synthetic difference in differences across the design grid.
 #
 # ---
 #
@@ -74,7 +74,7 @@ from mvbaseline.estimators import (
     trend_baseline_estimator,
     two_way_fixed_effects_estimator,
 )
-from mvbaseline.inference import permutation_p_value, placebo_for_estimator
+from mvbaseline.inference import permutation_p_value, placebo_for_estimator, variant_row
 from mvbaseline.levers import paired_shifts, shifts_from, summarise_shifts
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
@@ -573,6 +573,69 @@ pd.concat(
 ).round(1)
 
 # %% [markdown]
+# ## Placebo tests across the design grid
+#
+# The grid's other 35 cells are estimates too, so each gets the same placebo
+# test as the registered column above, on the same registered statistic: the
+# unsigned RMSPE ratio on each estimator's own path, refitted with each donor
+# of that design standing in as treated. The registered column reuses the
+# results above. This is the slowest cell in the repo, almost all of it
+# synthetic difference in differences, which takes about a second per fit.
+
+# %%
+grid_tests = []
+for design, (matrix, pool, window) in designs.items():
+    for name in distinct_estimators:
+        if design == "registered":
+            registered_p = estimator_inference.loc[name, "registered p"]
+            avoided_p = estimator_inference.loc[name, "p on avoided %"]
+        else:
+            row = variant_row(
+                design,
+                placebo_for_estimator(matrix, "WA", pool, pre, window, ESTIMATORS[name]),
+            )
+            registered_p, avoided_p = row["registered p"], row["p on avoided %"]
+        grid_tests.append(
+            {
+                "design": design,
+                "estimator": name,
+                "registered p": registered_p,
+                "p on avoided %": avoided_p,
+            }
+        )
+grid_tests = pd.DataFrame(grid_tests)
+grid_p = grid_tests.pivot_table(index="estimator", columns="design", values="registered p")[
+    list(designs)
+]
+print(
+    "cells rejecting at 10% on the registered statistic: "
+    f"{int((grid_tests['registered p'] <= 0.10).sum())} of {len(grid_tests)}"
+)
+print(
+    "cells rejecting at 10% on avoided energy use:        "
+    f"{int((grid_tests['p on avoided %'] <= 0.10).sum())} of {len(grid_tests)}",
+    end="\n\n",
+)
+grid_p.loc[estimator_inference.index].round(3)
+
+# %% [markdown]
+# **Across the whole grid the registered test rejects in 16 of 42 cells, and
+# where it does is a property of the estimator and the window, not of the
+# answer.** Synthetic difference in differences rejects in five of its six
+# designs, two-way fixed effects and the structural time series in four each.
+# The synthetic control rejects only when the reporting period is cut at 2005,
+# where the effect is largest, and only just, at 0.100. Matrix completion
+# rejects in one cell, the secondary outcome, which is the cell where it
+# reports 67% against 21% to 36% for everything else.
+#
+# Avoided energy use is far less discriminating: Washington is extreme in 39
+# of the 42 cells. Every method, under every design, finds that Washington
+# fell more than almost any untreated state. What they disagree about is how
+# much of that fall the comparison accounts for, and the placebo test cannot
+# settle that, because it asks how unusual the answer is, not whether it is
+# right.
+
+# %% [markdown]
 # ## Every design lever this project has measured, on one scale
 #
 # The grid above holds five levers. Earlier notebooks measured others that do
@@ -867,9 +930,10 @@ print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 #
 # **Inference does not rescue the comparison.** Put through the same placebo
 # test, three of the seven reject at the 10% level on the registered statistic,
-# and all three are among the higher estimates; the three lowest do not. What
-# moves the p-value is how each method treats the 39 placebo states, not how
-# right it is about Washington.
+# and all three are among the higher estimates; the three lowest do not. Across
+# the full grid 16 of 42 cells reject, clustered by estimator and by reporting
+# window. What moves the p-value is how each method treats the placebo states,
+# not how right it is about Washington.
 #
 # **Design explains more of the grid than the estimator, and the interaction
 # explains more than either.** Estimator 21%, design 28%, interaction and

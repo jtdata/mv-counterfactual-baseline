@@ -448,17 +448,27 @@ comparison = pd.DataFrame(
             "WA CV(RMSE)": adjusted_baseline("WA", *flags)[1],
             "placebo median": np.median([adjusted_baseline(s, *flags)[0] for s in donors]),
             "placebo mean |error|": np.mean([abs(adjusted_baseline(s, *flags)[0]) for s in donors]),
+            # Placebo test: Washington's rank among the 40 on avoided energy use,
+            # and the share of units at least as extreme. A single-unit
+            # baseline has no comparison path, so this is the test available.
+            "WA rank of 40": 1
+            + sum(
+                adjusted_baseline(s, *flags)[0] > adjusted_baseline("WA", *flags)[0] for s in donors
+            ),
         }
         for name, flags in specifications.items()
     ]
 ).set_index("baseline model")
-comparison.round(1)
+comparison["p on avoided %"] = comparison["WA rank of 40"] / (len(donors) + 1)
+comparison.round(3)
 
 # %% [markdown]
 # The adjustment barely moves anything. The placebo median falls from about
 # 12.5% to about 11.7%, and the activity-only specification is worse on mean
 # absolute error than the trend it replaced. Washington's own estimate shifts
-# by a couple of points.
+# by a couple of points. Every specification ranks Washington first or second
+# of 40 on avoided energy use, which says the curtailment was large, not that
+# any of these baselines is unbiased.
 #
 # The reason is visible in one number.
 

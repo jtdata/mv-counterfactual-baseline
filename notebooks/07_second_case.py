@@ -66,17 +66,23 @@ from mvbaseline.config import (
     PATHS,
 )
 from mvbaseline.did import (
+    drift_adjusted_placebo,
     event_study,
     pairwise_did,
     parallel_trends_slope,
     two_way_fixed_effects,
+    two_way_placebo,
 )
+from mvbaseline.estimators import two_way_fixed_effects_estimator
 from mvbaseline.inference import (
     CREDIBILITY_MULTIPLES,
+    add_signed_ratio,
     backdate,
     filter_on_pre_fit,
     permutation_p_value,
     placebo_in_space,
+    single_comparator_placebos,
+    variant_row,
 )
 from mvbaseline.plotting import PALETTE, set_style
 from mvbaseline.results import write_results
@@ -553,6 +559,75 @@ pd.DataFrame(ladder).set_index(["outcome", "pre-fit multiple"]).round(3)
 # The credibility ladder is reported as sensitivity, not as a result, because
 # ADR-0006 registered the unfiltered version as primary. It moves nothing:
 # every rung leaves the rank essentially unchanged.
+
+# %% [markdown]
+# ## Placebo tests for every variant
+#
+# The three estimates that straddle zero, the two leave-one-out fits and the
+# 22 single comparators were reported above without inference. Each gets a
+# placebo test here, decided before the results were seen. Where a variant
+# has a counterfactual path, the statistic is the one ADR-0006 registered for
+# this notebook, the signed RMSPE ratio. The two-way fixed effects coefficient
+# and its drift-adjusted version have no path, so their test ranks avoided
+# energy use, the only test available for them, and is labelled as such.
+
+# %%
+variant_rows = [
+    variant_row(
+        "two-way fixed effects",
+        two_way_placebo(residential, "WA", donors, pre, post),
+        registered="avoided_percent",
+    ),
+    variant_row(
+        "two-way fixed effects, drift adjusted",
+        drift_adjusted_placebo(
+            residential, "WA", donors, pre, post, event_window, EIA937_BASELINE_END
+        ),
+        registered="avoided_percent",
+    ),
+]
+for row in loo:
+    dropped = row["donor dropped"]
+    pool = [d for d in donors if d != dropped]
+    variant_rows.append(
+        variant_row(
+            f"synthetic control without {dropped}",
+            add_signed_ratio(placebo_in_space(residential, "WA", pool, pre, post)),
+            registered="signed_ratio",
+        )
+    )
+second_case_variants = pd.DataFrame(variant_rows).set_index("variant")
+comparator_tests = single_comparator_placebos(
+    residential, "WA", donors, pre, post, two_way_fixed_effects_estimator, signed=True
+)
+print(
+    "single comparators rejecting at 10% on the signed ratio: "
+    f"{int((comparator_tests['registered p'] <= 0.10).sum())} of {len(comparator_tests)}"
+)
+print(
+    "single comparators rejecting at 10% on avoided energy use: "
+    f"{int((comparator_tests['p on avoided %'] <= 0.10).sum())} of {len(comparator_tests)}",
+    end="\n\n",
+)
+second_case_variants.round(3)
+
+# %% [markdown]
+# **One variant ranks first, and it is the one the event study already
+# explained.** Two-way fixed effects reports 19.2% and no placebo state beats
+# it, so it sits at the floor, p = 0.043. That is not a detection. The gap that
+# estimator measures is Washington's convergence toward the donor pool, which
+# the sub-window fits above show had stopped by 2002, eight years before the
+# policy. A placebo test ranks how unusual a number is among states, not what
+# caused it, and a pre-trend that only Washington has is exactly what makes a
+# number unusual. ADR-0007's conclusion rests on the registered synthetic
+# control and the noise floor, and neither changes.
+#
+# The rest agree with the null. The drift-adjusted estimate ranks 22nd of 23.
+# Dropping Idaho or Tennessee leaves the synthetic control short of rejection
+# (p = 0.227 and 0.409 on the signed ratio). Against single comparators,
+# Washington's fall ranks first on avoided energy use against all 22, as it
+# would if the convergence were the whole story, yet only 4 of the 22 reject on
+# the signed ratio, which accounts for baseline fit.
 
 # %% [markdown]
 # ## The finding that settles it: the estimate is below the noise floor

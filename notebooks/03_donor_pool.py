@@ -64,6 +64,7 @@ from mvbaseline.config import (
     TREATMENT_YEAR,
 )
 from mvbaseline.engineering import engineering_nra
+from mvbaseline.inference import placebo_in_space, variant_row
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
 from mvbaseline.results import write_results
@@ -675,6 +676,63 @@ outcome_table
 # That is a warning about how easily it could be missed: the registered
 # outcome is the one where the rule looks cheapest. Notebook `06` returns to
 # how large this lever is next to the estimator choice.
+
+# %% [markdown]
+# ## Placebo tests for every variant
+#
+# Every synthetic control fitted in this notebook is a variant of the
+# registered one: a different donor pool, a different matching metric, the
+# second outcome, or one donor left out. Each gets the placebo test notebook
+# `05` applies to the registered fit, decided before the results were seen:
+# refit with each donor standing in as the treated state, Washington left out
+# of every placebo's pool, and rank Washington. The registered statistic for
+# notebooks `00` to `06` is the unsigned RMSPE ratio; the rank on avoided
+# energy use is beside it as diagnosis.
+
+# %%
+variants = {}
+for msn in (OUTCOME_MSN, SECONDARY_OUTCOME_MSN):
+    frame = wide_frame(msn)
+    scaled = frame / frame.loc[pre].mean()
+    for metric_label, matrix in (("level", frame), ("scale-free", scaled)):
+        for pool_label, pool in (
+            ("registered pool", registered),
+            ("unrestricted pool", every_state),
+        ):
+            variants[f"{msn}, {metric_label}, {pool_label}"] = (matrix, pool)
+variants[f"{OUTCOME_MSN}, level, smelter states removed only"] = (
+    levels,
+    pools["smelter states removed only"],
+)
+for row in leave_one_out:
+    dropped = row["donor dropped"]
+    variants[f"{OUTCOME_MSN}, level, without {dropped}"] = (
+        levels,
+        [d for d in registered if d != dropped],
+    )
+
+variant_tests = pd.DataFrame(
+    [
+        variant_row(label, placebo_in_space(matrix, "WA", pool, pre, post))
+        for label, (matrix, pool) in variants.items()
+    ]
+).set_index("variant")
+variant_tests.round(3)
+
+# %% [markdown]
+# **No variant rejects on the registered statistic, and almost every one is
+# extreme on avoided energy use.** Across all 14 variants the registered
+# p-value runs from 0.175 to 0.385, so the choice of pool, metric, outcome or
+# dropped donor never turns the registered test into a rejection. Notebook `05`
+# diagnoses why: the unsigned ratio penalises Washington's mediocre baseline
+# fit and rewards placebo states whose use rose.
+#
+# On avoided energy use the industrial electricity variants put Washington
+# first or near it, at or close to the floor. The total industrial energy
+# variants are weaker, at 0.05 to 0.12, which is the second outcome's smaller
+# effect showing through. Dropping Pennsylvania or Maryland, the two largest
+# weights, is the one change on electricity that moves Washington off the top
+# of the avoided-energy ranking, to second.
 
 # %% [markdown]
 # ## Reconciling against the engineering estimate

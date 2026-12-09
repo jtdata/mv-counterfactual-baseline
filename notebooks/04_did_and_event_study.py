@@ -57,6 +57,7 @@ from mvbaseline.config import (
 )
 from mvbaseline.did import (
     did_closed_form,
+    drift_adjusted_placebo,
     event_study,
     matching_scores,
     pairwise_did,
@@ -65,7 +66,12 @@ from mvbaseline.did import (
     two_way_placebo,
 )
 from mvbaseline.estimators import two_way_fixed_effects_estimator
-from mvbaseline.inference import permutation_p_value, placebo_for_estimator
+from mvbaseline.inference import (
+    permutation_p_value,
+    placebo_for_estimator,
+    single_comparator_placebos,
+    variant_row,
+)
 from mvbaseline.panel import baseline_years
 from mvbaseline.plotting import PALETTE, set_style
 from mvbaseline.results import write_results
@@ -515,6 +521,72 @@ leaders.round(1)
 # effect for nothing. The placebo test does catch the procedure, but only
 # indirectly: it shows an untreated state beating the treated one, not that
 # Washington's own number is inflated by the drift.
+
+# %% [markdown]
+# ## Placebo tests for every variant
+#
+# The two-way fixed effects estimate is the headline of this notebook, but it
+# reported other estimates on the way: 39 single-comparator answers, the four
+# that the matching criteria pick, and the drift-adjusted panel estimate. Each
+# gets the same treatment here, decided before the results were seen.
+#
+# - **Single comparators.** For comparator `c`, Washington is compared with `c`
+#   alone, and so is every other permitted state in turn, so each comparison
+#   has its own placebo distribution of 39 units. The registered statistic is
+#   the unsigned RMSPE ratio on each comparison's path.
+# - **The drift-adjusted estimate** has no counterfactual path, so the ratio is
+#   undefined for it. Its test ranks the adjusted avoided energy use of every
+#   unit put through the same adjustment, which is the only test available and
+#   is labelled as such.
+
+# %%
+comparator_tests = single_comparator_placebos(
+    wide, "WA", donors, pre, post, two_way_fixed_effects_estimator
+)
+criterion_picks = matching_table["picks"]
+print(
+    "single comparators rejecting at 10% on the registered statistic: "
+    f"{int((comparator_tests['registered p'] <= 0.10).sum())} of {len(comparator_tests)}"
+)
+print(
+    "single comparators rejecting at 10% on avoided energy use:        "
+    f"{int((comparator_tests['p on avoided %'] <= 0.10).sum())} of {len(comparator_tests)}"
+)
+print()
+print("the four matching-criterion picks:")
+print(
+    comparator_tests.loc[criterion_picks.to_numpy()]
+    .assign(criterion=criterion_picks.index)
+    .round(3)
+    .to_string(),
+    end="\n\n",
+)
+drift_placebos = drift_adjusted_placebo(
+    wide, "WA", donors, pre, post, window, reference_year=TREATMENT_YEAR - 2
+)
+pd.DataFrame(
+    [variant_row("drift-adjusted panel estimate", drift_placebos, registered="avoided_percent")]
+).set_index("variant").round(3)
+
+# %% [markdown]
+# **Which comparator still matters, now with inference attached.** On avoided
+# energy use Washington ranks first against every one of the 39 comparators:
+# whichever state it is set against, no other state compared with that same
+# state fell as far. On the registered RMSPE ratio only 16 of the 39
+# comparisons reject at the 10% level, so a single-comparator study would pass
+# or fail its own placebo test depending on which state the analyst chose. The
+# four matching criteria illustrate it: their picks give p-values of 0.051,
+# 0.077, 0.282 and 0.051, and the growth-rate criterion's choice, Minnesota,
+# is the one that fell 28% in 2001 for its own reasons. These avoided energy
+# figures come from each comparison's counterfactual path, so they differ
+# slightly from the log differences in the table above.
+#
+# **The drift-adjusted estimate ranks first.** Put through the same
+# adjustment, no untreated state comes out with a larger effect than
+# Washington's 38.1%, so it sits at the floor, p = 0.025. That is the only test
+# available for it and it is on avoided energy use, not the registered ratio.
+# It says the adjusted number is unusual among states, not that the linear
+# drift behind it is the right correction.
 
 # %% [markdown]
 # ## When did it happen?
