@@ -679,7 +679,7 @@ plt.show()
 # a number.
 
 # %%
-write_results(
+written = write_results(
     "did",
     {
         "twfe_avoided_percent": twfe.avoided_percent,
@@ -687,6 +687,7 @@ write_results(
         **{f"criterion_{row['criterion']}": row["its answer"] for row in picks},
     },
 )
+print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 
 # %% [markdown]
 # ---

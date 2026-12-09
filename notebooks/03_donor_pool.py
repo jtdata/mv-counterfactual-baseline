@@ -738,7 +738,7 @@ pd.Series(
 # lever on one measure without retyping a number.
 
 # %%
-write_results(
+written = write_results(
     "donor_pool",
     {
         "registered_avoided_percent": fit.avoided_percent,
@@ -746,6 +746,7 @@ write_results(
         **{f"loo_{row['donor dropped']}": row["avoided % without it"] for row in leave_one_out},
     },
 )
+print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 
 # %% [markdown]
 # ---

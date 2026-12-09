@@ -748,7 +748,7 @@ plt.show()
 
 # %%
 primary = residential_tests[residential_tests["primary"]].iloc[0]
-write_results(
+written = write_results(
     "second_case",
     {
         "residential_avoided_percent": synthetic.avoided_percent,
@@ -758,6 +758,7 @@ write_results(
         "donors": len(donors),
     },
 )
+print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 
 # %% [markdown]
 # ---

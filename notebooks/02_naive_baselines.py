@@ -539,7 +539,7 @@ naive_estimates.to_frame()
 # README and the published site read them rather than retyping them.
 
 # %%
-write_results(
+written = write_results(
     "naive_baselines",
     {
         "wa_trend_avoided_percent": wa.avoided_percent,
@@ -549,6 +549,7 @@ write_results(
         "donor_median_avoided_percent": placebo["option_c"].median(),
     },
 )
+print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 
 # %% [markdown]
 # ---

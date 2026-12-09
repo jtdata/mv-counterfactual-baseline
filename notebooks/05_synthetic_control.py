@@ -801,7 +801,7 @@ pd.Series(
 # the README and the published site read them rather than retyping them.
 
 # %%
-write_results(
+written = write_results(
     "synthetic_control",
     {
         "avoided_percent": outcomes[0]["avoided %"],
@@ -818,6 +818,7 @@ write_results(
         "gap_share_of_deemed_high_percent": implied / deemed.low_billion_btu * 100,
     },
 )
+print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 
 # %% [markdown]
 # ---

@@ -753,7 +753,7 @@ secondary_column.round(2)
 # the README and the published site read them rather than retyping them.
 
 # %%
-write_results(
+written = write_results(
     "model_comparison",
     {
         "estimators": len(fitted),
@@ -762,6 +762,7 @@ write_results(
         "fit_effect_correlation": correlation,
     },
 )
+print(f"wrote {written.relative_to(PATHS.root).as_posix()}")
 
 # %% [markdown]
 # ---
