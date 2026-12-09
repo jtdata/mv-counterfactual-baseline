@@ -7,7 +7,10 @@ comparison group built from other states. It then measures how much of that
 answer comes from the estimator and how much from decisions made before any
 estimator runs.
 
-By [JT Moeller](https://github.com/jtdata).
+By [JT Moeller](https://github.com/jtdata). **[Read it as a case study](https://jtdata.github.io/mv-counterfactual-baseline/)**,
+or take just [the portable checklist](https://jtdata.github.io/mv-counterfactual-baseline/checklist.html).
+
+[![Median and largest shift in avoided energy use for each design lever, from the outcome series down to the donor pool rule](reports/figures/compare_design_levers.png)](https://jtdata.github.io/mv-counterfactual-baseline/)
 
 ## What this demonstrates
 
