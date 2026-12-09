@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from mvbaseline.inference import (
+    add_signed_ratio,
     backdate,
     filter_on_pre_fit,
     gap_distribution,
@@ -14,6 +15,8 @@ from mvbaseline.inference import (
     placebo_for_estimator,
     placebo_in_space,
     scaled_gap_distribution,
+    single_comparator_placebos,
+    variant_row,
 )
 from mvbaseline.predictors import standardise
 from mvbaseline.synth import _weights_from_v, fit_with_predictors
@@ -402,3 +405,36 @@ def test_placebo_for_estimator_keeps_the_treated_unit_out_of_placebo_pools():
 
     placebo_for_estimator(outcome, "WA", donors, PRE, POST, spy)
     assert all("WA" not in pool for unit, pool in seen if unit != "WA")
+
+
+def test_signed_ratio_is_negative_where_use_rose():
+    frame = pd.DataFrame(
+        {"rmspe_ratio": [5.0, 3.0], "avoided_percent": [20.0, -20.0], "is_treated": [True, False]},
+        index=["WA", "D0"],
+    )
+    signed = add_signed_ratio(frame)
+    assert signed.loc["WA", "signed_ratio"] == 5.0
+    assert signed.loc["D0", "signed_ratio"] == -3.0
+    assert "signed_ratio" not in frame
+
+
+def test_single_comparator_placebos_rank_a_real_effect_first_against_every_comparator():
+    from mvbaseline.estimators import two_way_fixed_effects_estimator
+
+    outcome = treated_panel(effect=0.6, n_donors=6)
+    comparators = [c for c in outcome.columns if c != "WA"]
+    table = single_comparator_placebos(
+        outcome, "WA", comparators, PRE, POST, two_way_fixed_effects_estimator
+    )
+    assert list(table.index) == comparators
+    assert (table["units"] == len(comparators)).all()
+    assert (table["p on avoided %"] == table["floor"]).all()
+
+
+def test_variant_row_reports_both_tests():
+    placebos = placebo_in_space(
+        treated_panel(effect=0.6), "WA", [f"D{i}" for i in range(8)], PRE, POST
+    )
+    row = variant_row("registered", placebos)
+    assert row["registered rank"] == 1 and row["units"] == 9
+    assert row["p on avoided %"] == pytest.approx(1 / 9)

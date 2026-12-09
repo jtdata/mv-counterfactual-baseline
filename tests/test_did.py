@@ -8,6 +8,7 @@ import pytest
 
 from mvbaseline.did import (
     did_closed_form,
+    drift_adjusted_placebo,
     event_study,
     matching_scores,
     pairwise_did,
@@ -288,3 +289,23 @@ def test_two_way_placebo_keeps_the_treated_unit_out_of_placebo_controls():
     pd.testing.assert_series_equal(
         small.drop("WA")["avoided_percent"], large.drop("WA")["avoided_percent"]
     )
+
+
+def test_drift_adjusted_placebo_removes_a_pure_pre_trend():
+    """A treated unit that only drifts, with no effect, should come out near zero
+    after the adjustment, while plain two-way fixed effects reports an effect."""
+    treated = [100.0 * 1.03**t * 0.99**t for t in range(len(YEARS))]
+    base = {
+        f"D{i}": [
+            100.0 * (0.5 + 0.3 * i) * 1.03**t * (1 + 0.002 * ((t * (i + 3)) % 4))
+            for t in range(len(YEARS))
+        ]
+        for i in range(6)
+    }
+    frame = panel(WA=treated, **base)
+    window = list(YEARS)
+    table = drift_adjusted_placebo(frame, "WA", list(base), PRE, POST, window, PRE[-1])
+    plain = two_way_fixed_effects(frame, "WA", list(base), PRE, POST).avoided_percent
+    assert plain > 5
+    assert abs(table.loc["WA", "avoided_percent"]) < 1.5
+    assert table["is_treated"].sum() == 1 and len(table) == 7

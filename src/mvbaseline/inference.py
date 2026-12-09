@@ -312,3 +312,82 @@ def scaled_gap_distribution(
     gaps = gap_distribution(outcome, treated, donors, pre_years, post_years)
     levels = outcome.loc[list(pre_years), gaps.columns].mean()
     return gaps.div(levels, axis=1) * 100
+
+
+def add_signed_ratio(placebos: pd.DataFrame) -> pd.DataFrame:
+    """Copy of `placebos` with `signed_ratio`: the RMSPE ratio, negative where use rose.
+
+    The one-sided statistic ADR-0006 registers from notebook `07` on: a unit
+    whose consumption rose against its counterfactual cannot outrank one whose
+    consumption fell.
+    """
+    out = placebos.copy()
+    out["signed_ratio"] = out["rmspe_ratio"].where(out["avoided_percent"] > 0, -out["rmspe_ratio"])
+    return out
+
+
+def variant_row(label: str, placebos: pd.DataFrame, registered: str = "rmspe_ratio") -> dict:
+    """One line of a variant-inference table: the estimate and its two tests.
+
+    `registered` names the statistic registered for the notebook, and the rank
+    on avoided energy use is reported beside it as diagnosis.
+    """
+    treated = placebos.index[placebos["is_treated"]]
+    if len(treated) != 1:
+        raise ValueError(f"expected exactly one treated unit, found {list(treated)}")
+    registered_test = permutation_p_value(placebos, registered)
+    effect_test = permutation_p_value(placebos, "avoided_percent")
+    return {
+        "variant": label,
+        "avoided %": float(placebos.loc[treated[0], "avoided_percent"]),
+        "registered rank": registered_test.rank,
+        "units": registered_test.n_units,
+        "registered p": registered_test.p_value,
+        "p on avoided %": effect_test.p_value,
+        "floor": registered_test.smallest_attainable,
+    }
+
+
+def single_comparator_placebos(
+    outcome: pd.DataFrame,
+    treated: str,
+    comparators: Sequence[str],
+    pre_years: Sequence[int],
+    post_years: Sequence[int],
+    estimator: Callable,
+    *,
+    signed: bool = False,
+) -> pd.DataFrame:
+    """Placebo inference for every single-comparator estimate.
+
+    For each comparator `c`, the treated unit is compared with `c` alone, and
+    so is every other comparator in turn, giving a placebo distribution for
+    that one comparison. The treated unit never serves as anyone's comparator.
+
+    With `signed=True` the registered statistic is the signed RMSPE ratio
+    (ADR-0006), as from notebook `07` on; otherwise the unsigned ratio.
+
+    Returns:
+        One row per comparator, indexed by comparator, from `variant_row`.
+    """
+    rows = []
+    for comparator in comparators:
+        records = []
+        for unit in [treated, *[u for u in comparators if u != comparator]]:
+            fitted = estimator(outcome, unit, [comparator], pre_years, post_years)
+            records.append(
+                {
+                    "unit": unit,
+                    "pre_rmspe": fitted.pre_rmspe,
+                    "post_rmspe": fitted.post_rmspe,
+                    "rmspe_ratio": fitted.rmspe_ratio,
+                    "avoided_percent": fitted.avoided_percent,
+                    "is_treated": unit == treated,
+                }
+            )
+        placebos = pd.DataFrame(records).set_index("unit")
+        if signed:
+            rows.append(variant_row(comparator, add_signed_ratio(placebos), "signed_ratio"))
+        else:
+            rows.append(variant_row(comparator, placebos))
+    return pd.DataFrame(rows).set_index("variant").rename_axis("comparator")

@@ -389,3 +389,39 @@ def matching_scores(
         difference = standardised.loc[donors] - standardised.loc[treated]
         scores["covariate_distance"] = np.sqrt((difference**2).sum(axis=1))
     return scores
+
+
+def drift_adjusted_placebo(
+    outcome: pd.DataFrame,
+    treated: str,
+    donors: Sequence[str],
+    pre_years: Sequence[int],
+    post_years: Sequence[int],
+    window: Sequence[int],
+    reference_year: int,
+) -> pd.DataFrame:
+    """The drift-adjusted two-way fixed effects estimate, for every unit as if treated.
+
+    For each unit the baseline slope of its event-study path is removed from
+    its two-way fixed effects coefficient, exactly as notebook `04` does for
+    the treated unit, so the adjusted estimate gets a placebo distribution.
+    The treated unit is left out of every placebo's controls. The adjusted
+    estimate has no counterfactual path, so only `avoided_percent` is returned.
+    """
+    donors = [d for d in donors if d != treated]
+    gap = float(np.mean(list(post_years)) - np.mean(list(pre_years)))
+    records = []
+    for unit in [treated, *donors]:
+        controls = list(donors) if unit == treated else [d for d in donors if d != unit]
+        coefficient = two_way_fixed_effects(outcome, unit, controls, pre_years, post_years)
+        path = event_study(outcome, unit, controls, window, reference_year)
+        slope, _ = parallel_trends_slope(path, pre_years)
+        adjusted = coefficient.coefficient - slope * gap
+        records.append(
+            {
+                "unit": unit,
+                "avoided_percent": float((1.0 - np.exp(adjusted)) * 100),
+                "is_treated": unit == treated,
+            }
+        )
+    return pd.DataFrame(records).set_index("unit")
