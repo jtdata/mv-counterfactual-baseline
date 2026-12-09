@@ -1,0 +1,14 @@
+{
+  "avoided_percent": 1.394740431852426,
+  "backdating_max_percent": 0.5973542114387498,
+  "commercial_avoided_percent": -7.460197579652061,
+  "commercial_p": 0.6342365763423657,
+  "comparison": 15,
+  "detected": 0,
+  "p_floor": 9.999000099990002e-05,
+  "registered_p": 0.35196480351964804,
+  "synthetic_avoided_percent": 6.130397080889294,
+  "treated": 16,
+  "weighted_avoided_percent": 8.050336956007232,
+  "weighted_p": 0.033896610338966106
+}
