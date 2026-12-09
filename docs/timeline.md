@@ -13,6 +13,7 @@ to the next.
 | 05 | `05_synthetic_control` | What is the effect, and how confident can we be? | The retained headline estimate; the ADR-0005 predictor specification and the specification test it fails; placebo in space with the permutation p-value; the credibility ladder; placebo in time establishing a noise floor; a result that does not reject on the pre-registered statistic |
 | 06 | `06_model_comparison` | Does the answer depend on the estimator or on the design? | Eight estimators (seven distinct) across six designs; the variance decomposition of the 48-cell grid; the 0.78 correlation between baseline fit and reported effect; every design lever in the project ranked; the engineering ceiling that rejects two methods |
 | 07 | `07_second_case` | Does the method work when the effect is small? | Initiative 937 as a real efficiency policy, designed in ADR-0007 and tested on the statistic registered in ADR-0006; a null the backdating floor explains; the portable M&V checklist |
+| 08 | `08_utility_level_case` | With Washington's own small utilities as the comparison, is there an effect the state design could not see? | The groups from ADR-0009's design-stage selection, reproduced from the raw files; the registered two-way fixed effects estimate with randomization inference; a flat pre-trend; the detection rule applied; the customer-weighted, synthetic-control and commercial secondaries |
 
 External covariates (NOAA degree days, BEA state output, BLS manufacturing
 employment) are deliberately not fetched in `01`. Choosing a predictor set is
@@ -32,7 +33,7 @@ back a null and is published as one. Its design is ADR-0007 and its test
 statistic ADR-0006, both written before that data was opened, because notebook
 `05` had found the statistic worth an order of magnitude in the p-value.
 
-All eight notebooks, `00` to `07`, are written and run.
+All nine notebooks, `00` to `08`, are written and run.
 
 ## Definition of done
 

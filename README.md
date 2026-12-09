@@ -51,7 +51,7 @@ score each method against. This one works at policy scale on yearly state
 totals, where the true counterfactual is never observed and the evidence has to
 come from placebos and an engineering cross-check instead.
 
-> **Status:** complete. All eight notebooks, `00` to `07`, are written and
+> **Status:** complete. All nine notebooks, `00` to `08`, are written and
 > run. The treatment year, donor pool and outcome were pre-registered in
 > [ADR-0002](docs/adr/0002-treatment-year-and-anticipation.md) through
 > [ADR-0004](docs/adr/0004-outcome-series-and-published-totals.md) before any
@@ -117,6 +117,23 @@ sub-windows, that convergence runs from 1990 to 2001 and is flat from 2002,
 eight years before the policy, while a single line through the whole baseline
 reports an r-squared of 0.96. The 2002 break was chosen by looking at the
 series, not by a formal break search, so treat it as exploratory.
+
+**A third look, with Washington's own utilities as the comparison.** The
+state design could not tell "no effect" from "too noisy to see one", so
+notebook `08` uses the statute's own line: Initiative 937 binds only utilities
+with more than 25,000 customers, and Washington's smaller utilities share the
+state's climate, prices and hydro system. The design, including the groups,
+was registered in
+[ADR-0009](docs/adr/0009-utility-level-design-for-initiative-937.md) and frozen
+from customer counts before any sales figure was read. This comparison passes
+the test the state one failed: the baseline gap is flat, and backdating
+invents at most 0.6%. The registered estimate is 1.4% less residential use
+per customer at the 16 qualifying utilities than at the 15 others, p = 0.352,
+so the registered result is again no detectable effect, now from a design that
+could have seen a modest one. Weighted by customers, a registered secondary,
+the estimate is 8.1% (p = 0.034): the largest utilities may have cut more. That
+is reported as a pattern for a future registered test, not promoted to the
+finding.
 
 Notebook `07` closes with a portable checklist, fifteen items in three phases,
 each of which earned its place by going wrong somewhere in this repo.
@@ -344,7 +361,7 @@ uv run mvbaseline fetch seds
 - `notebooks/`: the argument, in order. Start at `00_problem_definition`.
 - `src/mvbaseline/`: the implementation. Notebooks orchestrate and narrate;
   nothing that encodes a decision lives in a notebook.
-- `tests/`: 192 tests, mostly on panels whose right answer is known by
+- `tests/`: 211 tests, mostly on panels whose right answer is known by
   construction. Several caught real bugs before publication, including a
   matrix completion routine that scaled columns using the very cells its mask
   was meant to hide.

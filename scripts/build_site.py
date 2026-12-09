@@ -9,7 +9,7 @@ The site is laid out as a case study rather than a notebook dump:
 
 - The landing page opens with the headline numbers and the headline chart,
   then the chapters, then the README's full argument.
-- The eight notebooks are grouped into six chapters in the sidebar.
+- The nine notebooks are grouped into six chapters in the sidebar.
 - Code cells are folded shut by default, so prose, charts and tables lead and
   the code is one click away (`scripts/site_template/report`).
 - Each notebook's opening brief and closing finding are styled as cards so a
@@ -140,12 +140,13 @@ CHAPTERS = [
     },
     {
         "title": "A second case, and a null",
-        "sub": "Initiative 937 and the portable checklist",
-        "slugs": ["07_second_case"],
+        "sub": "Initiative 937, by state and by utility",
+        "slugs": ["07_second_case", "08_utility_level_case"],
         "blurb": (
             "Apply the same machinery to a conservation mandate whose effect is small. "
-            "Register the design and the test first, report the null, and measure why "
-            "the design could not have seen the effect."
+            "Register the design and the test first, report the null, measure why the "
+            "state design could not see the effect, then test again with Washington's "
+            "own small utilities as the comparison."
         ),
         "figure": "second_case_noise_floor.png",
     },
