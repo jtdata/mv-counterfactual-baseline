@@ -250,7 +250,7 @@ five packages that disagree about periods, scaling and defaults.
 | Augmented synthetic control | 37.2 | 5.89 |
 | Matrix completion | 33.9 | 6.93 |
 
-Three results from that table are worth stating plainly.
+Four results from that table are worth stating plainly.
 
 **There are seven distinct estimators, not eight.** Interrupted time series
 with a level and a slope shift is *algebraically* the Guideline 14 trend
@@ -265,6 +265,13 @@ weights to the baseline average 36.4%; methods that do not average 48.9%. That
 12.5 point gap is most of the spread, and it is a pre-trend the design either
 corrects or charges to the intervention. Averaging across these methods would
 average across a known bias.
+
+**Inference does not rescue the comparison.** Every estimator was put through
+the same placebo test on the registered statistic. Three reject at the 10%
+level: synthetic difference in differences, two-way fixed effects and the
+structural time series, all among the higher estimates. The three lowest,
+including the synthetic control, do not. Washington's own ratio barely moves
+across methods; what moves is how each method treats the 39 placebo states.
 
 **An external bound rejects the top of the range.** The trend baseline and
 two-way fixed effects imply annual avoided energy use of 109% to 111% of the
@@ -333,7 +340,7 @@ uv run mvbaseline fetch seds
 - `notebooks/`: the argument, in order. Start at `00_problem_definition`.
 - `src/mvbaseline/`: the implementation. Notebooks orchestrate and narrate;
   nothing that encodes a decision lives in a notebook.
-- `tests/`: 187 tests, mostly on panels whose right answer is known by
+- `tests/`: 192 tests, mostly on panels whose right answer is known by
   construction. Several caught real bugs before publication, including a
   matrix completion routine that scaled columns using the very cells its mask
   was meant to hide.

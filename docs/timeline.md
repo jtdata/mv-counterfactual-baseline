@@ -51,13 +51,18 @@ the evidence covers all of it.
   - ADR-0002, 0003 and 0004 were committed in `17d69c7` (2026-09-07 15:21),
     before the first estimator module in `34839ff` (17:31 the same day).
 - [ ] Placebo inference reported alongside every point estimate
-  - Open. The headline estimates carry it (notebooks `05` and `07`), and the
-    event study in `04` has a placebo band. The two-way fixed effects
-    coefficient in `04` and the per-estimator table in `06` have no p-value.
-- [ ] Both outcome series carried through, not just the flattering one
-  - Open. Notebooks `01`, `03`, `04`, `05` and `06` carry both series, and `07`
-    carries both of its outcomes. Notebook `02` uses industrial electricity
-    only.
+  - Nearly. Every estimator's headline estimate now carries placebo inference
+    on the registered statistic: the trend baseline (`02`, `06`), two-way fixed
+    effects (`04`, `06`), every estimator in the comparison table (`06`), the
+    synthetic control (`05`) and the second case (`07`). Still without a
+    p-value are the sensitivity variants: single comparators and the
+    drift-adjusted estimate in `04`, the design grid in `06`, and the two-way
+    fixed effects and drift-adjusted figures in `07`. They are presented as
+    sensitivity, not as estimates; tick this if that scope is accepted.
+- [x] Both outcome series carried through, not just the flattering one
+  - Notebooks `01` to `06` carry industrial electricity and total industrial
+    energy; `02` gained the total-energy test on 2026-12-09. Notebook `07`
+    carries both of its outcomes.
 - [x] The portable checklist stands alone and is readable without the repo
   - Rewritten 2026-12-09 to define both cases and every term it uses, checked
     by an independent review, and published on its own page by the site build.
