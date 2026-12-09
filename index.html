@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What did the aluminum shutdown actually avoid?</title>
+<meta name="description" content="Washington avoided 38% of its industrial electricity after the 2001 aluminum smelter curtailment, estimated against a synthetic control with placebo inference, and a measurement of how much of that answer the design decides.">
+<meta name="author" content="JT Moeller">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What did the aluminum shutdown actually avoid?">
+<meta property="og:description" content="Washington avoided 38% of its industrial electricity after the 2001 aluminum smelter curtailment, estimated against a synthetic control with placebo inference, and a measurement of how much of that answer the design decides.">
+<meta property="og:url" content="https://jtdata.github.io/mv-counterfactual-baseline/">
+<meta property="og:image" content="https://jtdata.github.io/mv-counterfactual-baseline/assets/donor_pool_synthetic_path.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141D26'/%3E%3Crect x='6' y='8' width='8' height='18' fill='%23D6349C'/%3E%3Crect x='18' y='14' width='8' height='12' fill='%23D98E04'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav id="site-nav" aria-label="Site">
+  <input type="checkbox" id="nav-toggle" class="vh">
+  <div class="navhead">
+    <a class="brand" href="index.html">What did the aluminum shutdown actually avoid?</a>
+    <label for="nav-toggle" class="btn menu-btn">Menu</label>
+  </div>
+  <div class="navbody">
+    <div class="sub">A counterfactual baseline case study. Every number is computed by
+    the notebook it appears in.</div>
+    <ol><li><a class="item active" href="index.html">Summary and headline results</a></li></ol>
+    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The question and the data</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_data_and_traps.html"><span class="num">01</span>Data and the traps in SEDS</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">Baselines that pass and still mislead</span></div><ol><li><a class="item" href="02_naive_baselines.html"><span class="num">02</span>The naive baselines, wrong on purpose</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">The comparison group</span></div><ol><li><a class="item" href="03_donor_pool.html"><span class="num">03</span>The donor pool</a></li><li><a class="item" href="04_did_and_event_study.html"><span class="num">04</span>Difference in differences and the event study</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">The estimate and its inference</span></div><ol><li><a class="item" href="05_synthetic_control.html"><span class="num">05</span>Synthetic control, with the inference</a></li></ol><div class="chapter"><span class="k">Chapter 5</span><span class="t">Estimator versus design</span></div><ol><li><a class="item" href="06_model_comparison.html"><span class="num">06</span>Does the answer depend on the estimator or on the design?</a></li></ol><div class="chapter"><span class="k">Chapter 6</span><span class="t">A second case, and a null</span></div><ol><li><a class="item" href="07_second_case.html"><span class="num">07</span>A second case: does the method work when the effect is small?</a></li><li><a class="item" href="08_utility_level_case.html"><span class="num">08</span>A utility-level design for Initiative 937</a></li></ol>
+    <div class="grouplabel">Reusable artifacts</div>
+    <ol><li><a class="item" href="checklist.html">The portable checklist</a></li><li><a class="item" href="decisions.html">Decision records (ADRs)</a></li>
+      <li><a class="item" href="index.html#reproducing">Reproduce it</a></li>
+      <li><a class="item" href="https://github.com/jtdata/mv-counterfactual-baseline">Source on GitHub</a></li>
+    </ol>
+    <div class="author-card">
+      <span class="name">JT Moeller</span>
+      <span class="role">Data scientist</span>
+      <p>Causal inference, counterfactual baselines and evaluation design, from a background in energy engineering and building systems.</p>
+      <div class="links"><a href="https://github.com/jtdata">GitHub</a></div>
+    </div>
+  </div>
+</nav>
+<div id="site-main">
+<div class="landing">
+<header class="hero">
+  <span class="badge">Counterfactual baseline case study</span>
+  <h1>What did the aluminum shutdown actually avoid?</h1>
+  <p class="lead">How much industrial electricity Washington did not use after the 2001
+  aluminum smelter curtailment, estimated against a counterfactual built from other states,
+  with the inference, the design choices and the failures reported alongside the
+  <strong>38%</strong> answer.</p>
+  <div class="cta">
+    <a class="btn primary" href="00_problem_definition.html">Read the case study</a>
+    <a class="btn" href="checklist.html">The 15-point checklist</a>
+    <a class="btn" href="https://github.com/jtdata/mv-counterfactual-baseline">Source on GitHub</a>
+  </div>
+</header>
+<div class="stat-grid"><div class="stat-card"><span class="stat-num"><span class="honest">38.3%</span></span><span class="stat-label">Industrial electricity Washington avoided over 2001 to 2010 against a synthetic control built from 39 other states, about 44,189 billion Btu a year.</span></div><div class="stat-card"><span class="stat-num">71 to 93%</span><span class="stat-label">of a bottom-up engineering estimate of the smelter load, the one check that needs no counterfactual at all.</span></div><div class="stat-card"><span class="stat-num"><span class="naive">34 of 39</span></span><span class="stat-label">untreated states pass ASHRAE Guideline 14's fit test, while the same baseline credits them a median 12.5% avoided energy use.</span></div><div class="stat-card"><span class="stat-num">3.4%<span class="arrow">&lt;</span>5.4%</span><span class="stat-label">The second case: a measured effect smaller than what the design invents on quiet years, so it is reported as a null (p = 0.304).</span></div></div>
+<p class="stat-src">Every figure above is read at build time from a
+<code>reports/results_*.json</code> file that a notebook wrote. None is typed in.</p>
+<figure>
+  <img src="assets/donor_pool_synthetic_path.png" alt="Washington's industrial electricity against its synthetic
+  control, 1970 to 2010, with the gap between them below.">
+  <figcaption>Washington against its synthetic control, from
+  <a href="03_donor_pool.html">notebook 03</a>. The two track through the baseline, 2000 is
+  withheld as already partly treated, and the gap opens in 2001.</figcaption>
+</figure>
+<figure>
+  <img src="assets/compare_counterfactual_paths.png" alt="The counterfactual paths of every estimator against
+  Washington's observed industrial electricity.">
+  <figcaption>Every estimator's counterfactual, from
+  <a href="06_model_comparison.html">notebook 06</a>. They agree in the baseline and part
+  after it, and the methods that fit the baseline worst report the largest effects.</figcaption>
+</figure>
+
+<h2>The case study, in 6 chapters</h2>
+<p class="h2sub">9 notebooks, grouped by the
+question they answer. Code is folded by default on every page, so the argument and the charts
+lead.</p>
+<div class="chapter-grid"><div class="chapter-card"><a class="thumb" href="00_problem_definition.html" tabindex="-1" aria-hidden="true"><img src="assets/double_counting.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 1</span><h3>The question and the data</h3><p class="s">The M&V frame and the traps in SEDS</p><p>Date the intervention, fix the periods, and say where the M&V frame fits and where it does not. Then build the panel from EIA's State Energy Data System without falling into its double-counting trap.</p><ol><li><a href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a href="01_data_and_traps.html"><span class="num">01</span>Data and the traps in SEDS</a></li></ol></div></div><div class="chapter-card"><a class="thumb" href="02_naive_baselines.html" tabindex="-1" aria-hidden="true"><img src="assets/naive_placebo_distribution.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 2</span><h3>Baselines that pass and still mislead</h3><p class="s">Single-unit methods, wrong on purpose</p><p>Run the ASHRAE Guideline 14 baseline on Washington, then on every state where nothing happened. Fit statistics pass where the estimate is badly biased.</p><ol><li><a href="02_naive_baselines.html"><span class="num">02</span>The naive baselines, wrong on purpose</a></li></ol></div></div><div class="chapter-card"><a class="thumb" href="03_donor_pool.html" tabindex="-1" aria-hidden="true"><img src="assets/donor_pool_bias.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 3</span><h3>The comparison group</h3><p class="s">Donor pool, spillover and parallel trends</p><p>Build the counterfactual from other states, test whether neighbours hit by the same shock contaminate it, and check the panel estimators' parallel trends assumption instead of assuming it.</p><ol><li><a href="03_donor_pool.html"><span class="num">03</span>The donor pool</a></li><li><a href="04_did_and_event_study.html"><span class="num">04</span>Difference in differences and the event study</a></li></ol></div></div><div class="chapter-card"><a class="thumb" href="05_synthetic_control.html" tabindex="-1" aria-hidden="true"><img src="assets/synth_placebo_gaps.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 4</span><h3>The estimate and its inference</h3><p class="s">Synthetic control with placebo tests</p><p>The headline estimate, the permutation test registered in advance, the statistic nobody had registered, and a noise floor measured by backdating the intervention into quiet years.</p><ol><li><a href="05_synthetic_control.html"><span class="num">05</span>Synthetic control, with the inference</a></li></ol></div></div><div class="chapter-card"><a class="thumb" href="06_model_comparison.html" tabindex="-1" aria-hidden="true"><img src="assets/compare_grid.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 5</span><h3>Estimator versus design</h3><p class="s">Eight estimators, six designs</p><p>Implement every estimator behind one interface and vary the design around them, to see how much of the answer is method and how much is choices made before any method runs.</p><ol><li><a href="06_model_comparison.html"><span class="num">06</span>Does the answer depend on the estimator or on the design?</a></li></ol></div></div><div class="chapter-card"><a class="thumb" href="07_second_case.html" tabindex="-1" aria-hidden="true"><img src="assets/second_case_noise_floor.png" alt="" loading="lazy"></a><div class="body"><span class="k">Chapter 6</span><h3>A second case, and a null</h3><p class="s">Initiative 937, by state and by utility</p><p>Apply the same machinery to a conservation mandate whose effect is small. Register the design and the test first, report the null, measure why the state design could not see the effect, then test again with Washington's own small utilities as the comparison.</p><ol><li><a href="07_second_case.html"><span class="num">07</span>A second case: does the method work when the effect is small?</a></li><li><a href="08_utility_level_case.html"><span class="num">08</span>A utility-level design for Initiative 937</a></li></ol></div></div></div>
+
+<h2>What this project demonstrates</h2>
+<p class="h2sub">The skills the work exercises, each linked to where it is done.</p>
+<ul class="cap-grid">
+<li><b>Causal inference with one treated unit</b>Synthetic control, event-study difference in
+differences, synthetic difference in differences, augmented synthetic control and matrix
+completion, implemented behind one interface so the mechanism is visible.
+<a href="05_synthetic_control.html">Synthetic control &rarr;</a></li>
+<li><b>Inference that does not pretend</b>Placebo permutation with the smallest attainable
+p-value beside every p-value, a test statistic registered in advance, and a noise floor
+measured by backdating the intervention. <a href="05_synthetic_control.html">Inference &rarr;</a></li>
+<li><b>Design over estimator</b>8 estimators across 6 designs,
+showing which unrecorded choices move the answer more than the method does.
+<a href="06_model_comparison.html">Model comparison &rarr;</a></li>
+<li><b>Energy domain judgement</b>M&amp;V and programme evaluation vocabulary mapped to causal
+inference, ASHRAE Guideline 14 tested where the truth is zero, and an engineering cross-check
+built from smelter capacities. <a href="02_naive_baselines.html">Naive baselines &rarr;</a></li>
+<li><b>Data judgement</b>A double-counting trap in EIA's State Energy Data System found and
+fenced off in code, and both outcome series carried through every notebook.
+<a href="01_data_and_traps.html">Data and traps &rarr;</a></li>
+<li><b>Engineering rigour</b>A tested <code>src</code> package (13 test
+modules), a locked <code>uv</code> environment and 9 decision records, including
+the pre-registration and the places it proved wrong. <a href="decisions.html">Decision records &rarr;</a></li>
+</ul>
+
+<h2>Reusable artifacts</h2>
+<p class="h2sub">The parts worth taking away even if you never run the code.</p>
+<div class="artifact-grid">
+<a class="artifact" href="checklist.html"><b>The 15-point checklist</b>
+<span>For any one-treated-unit comparison. Each item names the failure it catches. Printable.</span></a>
+<a class="artifact" href="decisions.html"><b>Decision records</b>
+<span>9 ADRs: what was registered, what it closed off, and what changed.</span></a>
+<a class="artifact" href="https://github.com/jtdata/mv-counterfactual-baseline"><b>Source and reproduction</b>
+<span>Five commands rebuild every result from a clean clone and public EIA data.</span></a>
+</div>
+
+<h2 id="summary">The argument in full</h2>
+<div class="md-page"><h2 id="scope">Scope</h2>
+<p>The study borrows the measurement and verification (M&amp;V) frame on purpose, but
+it is not M&amp;V as a practitioner usually does it. There is no building, no
+measurement boundary, no efficiency measure, no weather model, and only one
+treated unit. <a href="#how-this-fits-mv-and-where-it-does-not">How this fits M&amp;V, and where it does
+not</a> says exactly where the analogy
+holds and where it breaks.</p>
+<p>Building-scale M&amp;V is the subject of a companion repository,
+<code>mv-savings-uncertainty</code>, not yet public. That study works on hourly meter data
+for individual buildings, where simulated retrofits give a known true saving to
+score each method against. This one works at policy scale on yearly state
+totals, where the true counterfactual is never observed and the evidence has to
+come from placebos and an engineering cross-check instead.</p>
+<blockquote>
+<p><strong>Status:</strong> complete. All nine notebooks, <code>00</code> to <code>08</code>, are written and
+run. The treatment year, donor pool and outcome were pre-registered in
+<a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0002-treatment-year-and-anticipation.md">ADR-0002</a> through
+<a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0004-outcome-series-and-published-totals.md">ADR-0004</a> before any
+estimate existed. Later decisions, from
+<a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0005-predictor-set-for-the-synthetic-control.md">ADR-0005</a> on, say
+when they were made, and the results below include the places where the
+pre-registration turned out to be wrong. Every result here is copied from a
+notebook's output; the historical figures under The intervention are cited
+to their sources.
+See <a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/timeline.md">docs/timeline.md</a>.</p>
+</blockquote>
+<h2 id="the-headline">The headline</h2>
+<p><strong>Washington avoided about 38% of its industrial electricity use over 2001 to
+2010, relative to a synthetic control built from 39 untreated states.</strong> That is
+a mean annual gap of roughly 44,000 billion Btu.</p>
+<p>Read &quot;avoided&quot; literally. This is load that left the grid because smelters
+stopped producing, not energy saved by doing the same work more efficiently.</p>
+<p>It does not reach conventional statistical significance on the pre-registered
+test statistic, and the reason is instructive rather than fatal. What supports
+it is not the permutation test:</p>
+<table>
+<thead>
+<tr>
+  <th>Evidence</th>
+  <th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Avoided energy use, registered specification</td>
+  <td>38.3%</td>
+</tr>
+<tr>
+  <td>Rank among 40 units on avoided energy use</td>
+  <td>1st of 40</td>
+</tr>
+<tr>
+  <td>Rank on the pre-registered RMSPE ratio</td>
+  <td>11th of 40, p = 0.275</td>
+</tr>
+<tr>
+  <td>Effects manufactured by backdating into quiet periods</td>
+  <td>up to 13%</td>
+</tr>
+<tr>
+  <td>Share of the bottom-up engineering estimate accounted for</td>
+  <td>71% to 93%</td>
+</tr>
+</tbody>
+</table>
+<p>The engineering figure is the one that matters most, and it depends on no donor
+pool, no counterfactual and no estimator. Washington's six smelters carried
+about 1.07 million tonnes of capacity, implying 47,000 to 62,000 billion Btu a
+year at published specific energy consumption. Two independent calculations
+agreeing within 30% is the firmest evidence in the project, and it came from a
+capacity list and a conversion factor.</p>
+<h2 id="a-second-case-and-a-null">A second case, and a null</h2>
+<p>Notebook <code>07</code> applies the same machinery to <strong>Initiative 937</strong>, Washington's
+Energy Independence Act, whose conservation targets bound qualifying utilities
+from January 2010. The test statistic was registered in
+<a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0006-test-statistic-registered-before-the-second-case.md">ADR-0006</a>,
+committed before the notebook existed. The design is
+<a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0007-second-case-design-initiative-937.md">ADR-0007</a>, written before
+the data was opened but committed together with the notebook, so the git
+history can confirm the order for the statistic and not for the design.</p>
+<p><strong>It found nothing, and the reason is worth more than the estimate.</strong> The
+synthetic control reports a 3.4% reduction in residential electricity per head.
+The registered test does not reject, at p = 0.304 against a floor of 0.043. And
+backdating the intervention into the 1990s manufactures effects of up to 5.4%,
+larger than the measured one. The first case passed that same check with 38%
+against a 13% floor. Here the estimate sits below the design's own noise, so
+the honest conclusion is that this design could not have detected an effect of
+the size the policy plausibly produced.</p>
+<p>The same data supports 19% saved, 3% saved, or 21% added, depending only on how
+Washington's convergence toward its donor pool is handled. Fitted on
+sub-windows, that convergence runs from 1990 to 2001 and is flat from 2002,
+eight years before the policy, while a single line through the whole baseline
+reports an r-squared of 0.96. The 2002 break was chosen by looking at the
+series, not by a formal break search, so treat it as exploratory.</p>
+<p><strong>A third look, with Washington's own utilities as the comparison.</strong> The
+state design could not tell &quot;no effect&quot; from &quot;too noisy to see one&quot;, so
+notebook <code>08</code> uses the statute's own line: Initiative 937 binds only utilities
+with more than 25,000 customers, and Washington's smaller utilities share the
+state's climate, prices and hydro system. The design, including the groups,
+was registered in
+<a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0009-utility-level-design-for-initiative-937.md">ADR-0009</a> and frozen
+from customer counts before any sales figure was read. This comparison passes
+the test the state one failed: the baseline gap is flat, and backdating
+invents at most 0.6%. The registered estimate is 1.4% less residential use
+per customer at the 16 qualifying utilities than at the 15 others, p = 0.352,
+so the registered result is again no detectable effect, now from a design that
+could have seen a modest one. Weighted by customers, a registered secondary,
+the estimate is 8.1% (p = 0.034): the largest utilities may have cut more. That
+is reported as a pattern for a future registered test, not promoted to the
+finding.</p>
+<p>Notebook <code>07</code> closes with a portable checklist, fifteen items in three phases,
+each of which earned its place by going wrong somewhere in this repo.</p>
+<h2 id="the-intervention">The intervention</h2>
+<p>In December 2000 Kaiser Aluminum announced it would idle its Mead smelter near
+Spokane and resell its Bonneville Power Administration electricity, expecting
+about $52 million. Mead was down from January 2001. By that summer all ten
+Pacific Northwest primary aluminum smelters were shut or running
+intermittently, and BPA had cut supply to smelters to roughly 40% of demand,
+about 1,425 average megawatts of a regional load of 3,150 average megawatts.
+These historical figures are cited to their sources in notebook <code>00</code>.</p>
+<p>Washington industrial electricity consumption, from EIA SEDS:</p>
+<table>
+<thead>
+<tr>
+  <th>Year</th>
+  <th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1999</td>
+  <td>+5.0%</td>
+</tr>
+<tr>
+  <td>2000</td>
+  <td>-10.4%</td>
+</tr>
+<tr>
+  <td>2001</td>
+  <td><strong>-45.4%</strong></td>
+</tr>
+<tr>
+  <td>2002</td>
+  <td>-18.3%</td>
+</tr>
+</tbody>
+</table>
+<p>The 2001 fall is the largest single-year move in the 1960 to 2024 record. The
+question this repo asks is the M&amp;V question, not the descriptive one: <strong>how
+much of that was avoided energy use attributable to the intervention, measured
+against a credible adjusted baseline?</strong></p>
+<h2 id="how-this-fits-mv-and-where-it-does-not">How this fits M&amp;V, and where it does not</h2>
+<p><strong>What carries over.</strong> The question is the M&amp;V question: avoided energy use,
+the adjusted baseline minus what was actually used in the reporting period. The
+period structure is M&amp;V's: a baseline period, an excluded period while the
+change was under way (here the anticipation year, 2000), and a reporting
+period. The data is whole-unit metered totals rather than isolated equipment,
+which is the idea behind IPMVP Option C. ASHRAE Guideline 14's fit statistics
+are computed in notebook <code>02</code> so that they can be tested. The vocabulary maps in
+both directions: baseline and reporting periods are pre-period and post-period,
+routine adjustments are covariates, spillover and net-to-gross in programme
+evaluation are interference and the stable unit treatment value assumption in
+causal inference, and fractional savings uncertainty is a confidence interval.</p>
+<p><strong>What does not.</strong> Almost everything about the setting is unusual for M&amp;V:</p>
+<table>
+<thead>
+<tr>
+  <th>Typical M&amp;V project</th>
+  <th>This study</th>
+  <th>What follows from the difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A building or facility inside a measurement boundary</td>
+  <td>A state's whole industrial sector</td>
+  <td>No boundary to draw. Anything else that changed in the sector is inside the estimate, which is why the estimand is the net change on the meter</td>
+</tr>
+<tr>
+  <td>An efficiency measure: the same work done with less energy</td>
+  <td>A curtailment: production stopped</td>
+  <td>The avoided energy is lost output, not efficiency. The nearest real M&amp;V analogue is settling a load curtailment or demand response payment, which is close to what BPA's buyback contracts were</td>
+</tr>
+<tr>
+  <td>Monthly bills or hourly interval data</td>
+  <td>Annual totals, 30 baseline years</td>
+  <td>Guideline 14's thresholds were written for monthly and hourly building models. Applied to 30 annual points they are put under test here, not relied on, and they fail the test (notebook <code>02</code>)</td>
+</tr>
+<tr>
+  <td>Weather is the main routine adjustment</td>
+  <td>No weather model. Smelting load does not respond to weather (<a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0005-predictor-set-for-the-synthetic-control.md">ADR-0005</a>)</td>
+  <td>The comparison group does the work that routine adjustment usually does</td>
+</tr>
+<tr>
+  <td>The baseline is projected from the unit's own history</td>
+  <td>The counterfactual is built from 39 other states</td>
+  <td>This is a comparison-group design (synthetic control, difference in differences), the toolkit of programme impact evaluation and econometrics, not the single-unit regression Option C usually means</td>
+</tr>
+<tr>
+  <td>The non-routine event is a nuisance to adjust away</td>
+  <td>The non-routine event is the treatment</td>
+  <td>The study measures the adjustment that standard M&amp;V estimates least carefully</td>
+</tr>
+<tr>
+  <td>Many facilities, so stated uncertainty can be checked</td>
+  <td>One treated unit</td>
+  <td>Conventional standard errors do not apply. Inference is by placebo permutation across the donor states</td>
+</tr>
+</tbody>
+</table>
+<p>The accurate label is a <strong>policy-scale impact evaluation that uses M&amp;V's
+counterfactual logic and vocabulary</strong>. The second case, Initiative 937, is
+nearer to ordinary efficiency evaluation, because it is a conservation mandate
+measured on residential electricity per head, but it is still a state-level
+comparison-group design.</p>
+<p>The frame is kept anyway, because the failures this repo documents are the
+ones that affect building-scale M&amp;V too: fit statistics that pass while the
+estimate is biased, a comparison choice that nobody records, and a
+reporting-period end date that moves the answer. They are easier to see here,
+where the treated unit is large and the effect is unmistakable.</p>
+<h2 id="what-the-project-set-out-to-show-and-what-it-found-instead">What the project set out to show, and what it found instead</h2>
+<p>The registered hypothesis, written before any estimate existed, was that <strong>the
+donor pool decision would dominate the estimator choice</strong>. The 2000 and 2001
+Western energy crisis was regional, Oregon and Montana curtailed their smelters
+in the same months as Washington, and those two states are simultaneously
+Washington's nearest neighbours and among the most treated units in the sample.
+An unrestricted optimiser should therefore reach for exactly the states that
+invalidate the comparison. <a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0003-donor-pool-excludes-states-hit-by-the-same-shock.md">ADR-0003</a>
+excluded them before the first estimate was produced.</p>
+<p><strong>By the typical shift that hypothesis is refuted, and the refutation is the
+more interesting result.</strong> Notebook <code>06</code> puts every design lever the project
+measured on one scale: the absolute shift in the headline between each
+defensible alternative and the default choice, summarised by the median and the
+largest shift. A range would favour levers with many alternatives, and an
+average across estimators would let opposite movements cancel, so neither is
+used.</p>
+<table>
+<thead>
+<tr>
+  <th>Design lever</th>
+  <th>Alternatives</th>
+  <th>Median shift, points</th>
+  <th>Largest shift, points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Outcome series, industrial electricity or total industrial energy</td>
+  <td>7</td>
+  <td>13.6</td>
+  <td>33.4</td>
+</tr>
+<tr>
+  <td>Which single comparison state, using difference in differences</td>
+  <td>39</td>
+  <td>8.4</td>
+  <td>48.2</td>
+</tr>
+<tr>
+  <td>Reporting period end, 2005 or 2015 instead of 2010</td>
+  <td>14</td>
+  <td>7.5</td>
+  <td>16.6</td>
+</tr>
+<tr>
+  <td><strong>Which estimator, against the synthetic control</strong></td>
+  <td><strong>6</strong></td>
+  <td><strong>6.0</strong></td>
+  <td><strong>10.8</strong></td>
+</tr>
+<tr>
+  <td>Scale-free or level matching</td>
+  <td>1</td>
+  <td>4.8</td>
+  <td>4.8</td>
+</tr>
+<tr>
+  <td>Which matching criterion picks the comparison state</td>
+  <td>4</td>
+  <td>4.0</td>
+  <td>6.5</td>
+</tr>
+<tr>
+  <td>Dropping the top-weighted donor</td>
+  <td>6</td>
+  <td>3.1</td>
+  <td>9.4</td>
+</tr>
+<tr>
+  <td>Leaving one weighted donor out</td>
+  <td>6</td>
+  <td>3.0</td>
+  <td>8.4</td>
+</tr>
+<tr>
+  <td><strong>Donor pool exclusion rule, ADR-0003</strong></td>
+  <td><strong>6</strong></td>
+  <td><strong>1.6</strong></td>
+  <td><strong>12.8</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The pre-registered donor pool rule is the smallest lever by median shift. The
+mechanism was real, and Montana lost 48.7% of its industrial electricity in
+2001 against Washington's 45.4%, which makes it a treated unit wearing a
+control's label. But under level matching the synthetic control never reaches
+for it: Oregon, Montana and Idaho take zero weight even when offered, because
+39 donors fitted on 30 baseline years already span whatever they would
+contribute. The qualification is the last column. For matrix completion, the
+one method here with no convexity constraint, the same rule moves the answer
+by 12.8 points, more than the estimator lever's own worst case. A rule that is
+nearly free for most methods and expensive for one is the estimator and design
+interaction notebook <code>06</code> finds dominating its grid.</p>
+<p>The broader claim survives in a changed form. Three design decisions move the
+answer more than the estimator choice, and two of them are ones a methods
+section almost never records: which comparison unit was used, and where the
+reporting period was cut off. The largest, the outcome series, is partly a
+change of quantity rather than of method, which is why both series are carried
+throughout.</p>
+<h2 id="methods-compared">Methods compared</h2>
+<p>Eight estimators against the same event and the same data, implemented in
+<code>src/mvbaseline/estimators.py</code> behind one interface rather than pulled from
+five packages that disagree about periods, scaling and defaults.</p>
+<table>
+<thead>
+<tr>
+  <th>Method</th>
+  <th>Avoided %</th>
+  <th>Baseline fit %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ASHRAE Guideline 14 trend baseline</td>
+  <td>49.1</td>
+  <td>8.52</td>
+</tr>
+<tr>
+  <td>Interrupted time series</td>
+  <td>49.1</td>
+  <td>8.52</td>
+</tr>
+<tr>
+  <td>Two-way fixed effects</td>
+  <td>48.7</td>
+  <td>10.97</td>
+</tr>
+<tr>
+  <td>Structural time series, local level with a donor regressor</td>
+  <td>44.9</td>
+  <td>7.73</td>
+</tr>
+<tr>
+  <td>Synthetic difference in differences</td>
+  <td>43.7</td>
+  <td>8.69</td>
+</tr>
+<tr>
+  <td>Synthetic control</td>
+  <td>38.3</td>
+  <td>6.85</td>
+</tr>
+<tr>
+  <td>Augmented synthetic control</td>
+  <td>37.2</td>
+  <td>5.89</td>
+</tr>
+<tr>
+  <td>Matrix completion</td>
+  <td>33.9</td>
+  <td>6.93</td>
+</tr>
+</tbody>
+</table>
+<p>Four results from that table are worth stating plainly.</p>
+<p><strong>There are seven distinct estimators, not eight.</strong> Interrupted time series
+with a level and a slope shift is <em>algebraically</em> the Guideline 14 trend
+baseline, because the segmented fit lets the reporting period have its own
+line and so the pre-period coefficients come from pre-period data alone. They
+agree to six decimal places and a test asserts the identity, so the agreement
+cannot be presented as corroboration.</p>
+<p><strong>The 15.2 point spread is one axis, not seven opinions.</strong> The correlation
+between baseline fit and reported effect is 0.78. Methods that fit donor
+weights to the baseline average 36.4%; methods that do not average 48.9%. That
+12.5 point gap is most of the spread, and it is a pre-trend the design either
+corrects or charges to the intervention. Averaging across these methods would
+average across a known bias.</p>
+<p><strong>Inference does not rescue the comparison.</strong> Every estimator was put through
+the same placebo test on the registered statistic. Three reject at the 10%
+level: synthetic difference in differences, two-way fixed effects and the
+structural time series, all among the higher estimates. The three lowest,
+including the synthetic control, do not. Washington's own ratio barely moves
+across methods; what moves is how each method treats the 39 placebo states.
+Across all 42 cells of the estimator and design grid, the registered test
+rejects in 16, clustered by estimator and reporting window, while Washington is
+extreme on avoided energy use in 39. Every variant in notebooks <code>03</code>, <code>04</code>,
+<code>06</code> and <code>07</code> now carries the same placebo test.</p>
+<p><strong>An external bound rejects the top of the range.</strong> The trend baseline and
+two-way fixed effects imply annual avoided energy use of 109% to 111% of the
+deemed load of every smelter Washington shut, which is impossible regardless of
+how the estimate was produced.</p>
+<h2 id="what-went-wrong-reported-rather-than-tidied-away">What went wrong, reported rather than tidied away</h2>
+<p>A study that only reports what worked is not evidence of anything. These are in
+the notebooks, not hidden in commit messages.</p>
+<ul>
+<li><strong>Parallel trends fails.</strong> Washington drifts down against the donor average
+at 0.93 log points a year across the whole baseline, 28 log points over
+thirty years, in the direction that inflates the estimate. Correcting it
+moves the panel estimate from 49.1% to 38.1%.</li>
+<li><strong>The donor weights are not identified.</strong> With 39 donors and 30 baseline
+years, removing Maryland costs 2.1% of baseline fit and moves the headline
+8.5 points. No fit statistic computed on the baseline can choose between
+those specifications.</li>
+<li><strong>The elaborated specification failed its own test.</strong> Adding seven structural
+predictors and fitting predictor weights gave a <em>worse</em> baseline fit at every
+search budget and an answer that moved ten points depending on how many times
+the optimiser was restarted. <a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0005-predictor-set-for-the-synthetic-control.md">ADR-0005</a>
+is kept as a record of what was tried.</li>
+<li><strong>The pre-registration was incomplete.</strong> Three ADRs locked the treatment
+year, the donor pool and the outcome. Nobody registered the <em>test statistic</em>,
+which turns out to move the p-value from 0.025 to 0.275 across four
+defensible choices. The registered one is the least favourable and it is the
+one reported.</li>
+<li><strong>Fit statistics point the wrong way, four separate times.</strong> Guideline 14
+passes 34 of 39 untreated states. The contaminated donor pool fits better
+than the clean one. The test statistic penalises the treated unit for a
+mediocre fit by dividing by it. Matrix completion posts the best baseline fit
+in its column while reporting an estimate twice everyone else's.</li>
+</ul>
+<h2 id="data">Data</h2>
+<p><strong>EIA State Energy Data System</strong> is the only source. Consumption by state,
+sector and source, 1960 onward, fetched by <code>mvbaseline fetch seds</code> and never
+committed. See the dataset card in <a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/data">docs/data/</a>.</p>
+<p>NOAA degree days, BEA state output and BLS manufacturing employment were all
+considered as predictors and all rejected, for reasons recorded in
+<a href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/docs/adr/0005-predictor-set-for-the-synthetic-control.md">ADR-0005</a>. Briefly:
+industrial load is not weather sensitive and aluminum smelting least of all;
+SEDS carries real state GDP only from 1997, which is two years of a thirty-year
+baseline; and manufacturing employment is a consequence of the curtailment, so
+adjusting for it would adjust away the treatment.</p>
+<p><strong>Never sum SEDS component codes.</strong> <code>TEICB</code> is the published industrial total
+and the other 53 codes ending in <code>ICB</code> are its parts. Summing them all double
+counts by 4.17x, by a different factor in every state.</p>
+<h2 id="reproducing">Reproducing</h2>
+<pre><code class="language-powershell">uv sync
+uv run mvbaseline fetch seds
+.\make.ps1 test
+.\make.ps1 nb      # execute every notebook with papermill
+.\make.ps1 site    # render the executed notebooks to reports\_site
+</code></pre>
+<h2 id="contents">Contents</h2>
+<ul>
+<li><code>notebooks/</code>: the argument, in order. Start at <code>00_problem_definition</code>.</li>
+<li><code>src/mvbaseline/</code>: the implementation. Notebooks orchestrate and narrate;
+nothing that encodes a decision lives in a notebook.</li>
+<li><code>tests/</code>: 211 tests, mostly on panels whose right answer is known by
+construction. Several caught real bugs before publication, including a
+matrix completion routine that scaled columns using the very cells its mask
+was meant to hide.</li>
+<li><code>docs/adr/</code>: the decisions, including the pre-registered design and the
+records of the ones that did not survive contact with the data.</li>
+<li><code>docs/standards/</code>: the engineering and validation rules this repo follows.</li>
+<li><code>docs/data/</code>: dataset cards.</li>
+</ul>
+<h2 id="licence">Licence</h2>
+<p>MIT for the code. The datasets are covered by their own terms and are <strong>not</strong>
+redistributed here. The fetch command downloads them from source.</p>
+</div>
+
+<p class="byline">Built by <strong>JT Moeller</strong>, data scientist.
+<a href="https://github.com/jtdata">GitHub</a></p>
+</div>
+<div id="pager"><span></span><a href="00_problem_definition.html" style="text-align:right"><span class="lbl">Next</span>Problem definition</a></div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('code-toggle');
+  if (!btn) return;
+  var folds = document.querySelectorAll('details.code-fold');
+  if (!folds.length) { btn.style.display = 'none'; return; }
+  function set(open) {
+    folds.forEach(function (d) { d.open = open; });
+    btn.textContent = open ? 'Hide all code' : 'Show all code';
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    try { localStorage.setItem('showCode', open ? '1' : '0'); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('showCode'); } catch (e) {}
+  if (saved === '1') set(true);
+  btn.addEventListener('click', function () {
+    set(btn.getAttribute('aria-pressed') !== 'true');
+  });
+})();
+</script>
+</body>
+</html>

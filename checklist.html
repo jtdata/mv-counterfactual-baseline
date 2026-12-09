@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The portable checklist | What did the aluminum shutdown actually avoid?</title>
+<meta name="description" content="Washington avoided 38% of its industrial electricity after the 2001 aluminum smelter curtailment, estimated against a synthetic control with placebo inference, and a measurement of how much of that answer the design decides.">
+<meta name="author" content="JT Moeller">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The portable checklist | What did the aluminum shutdown actually avoid?">
+<meta property="og:description" content="Washington avoided 38% of its industrial electricity after the 2001 aluminum smelter curtailment, estimated against a synthetic control with placebo inference, and a measurement of how much of that answer the design decides.">
+<meta property="og:url" content="https://jtdata.github.io/mv-counterfactual-baseline/checklist.html">
+<meta property="og:image" content="https://jtdata.github.io/mv-counterfactual-baseline/assets/donor_pool_synthetic_path.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141D26'/%3E%3Crect x='6' y='8' width='8' height='18' fill='%23D6349C'/%3E%3Crect x='18' y='14' width='8' height='12' fill='%23D98E04'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav id="site-nav" aria-label="Site">
+  <input type="checkbox" id="nav-toggle" class="vh">
+  <div class="navhead">
+    <a class="brand" href="index.html">What did the aluminum shutdown actually avoid?</a>
+    <label for="nav-toggle" class="btn menu-btn">Menu</label>
+  </div>
+  <div class="navbody">
+    <div class="sub">A counterfactual baseline case study. Every number is computed by
+    the notebook it appears in.</div>
+    <ol><li><a class="item" href="index.html">Summary and headline results</a></li></ol>
+    <div class="chapter"><span class="k">Chapter 1</span><span class="t">The question and the data</span></div><ol><li><a class="item" href="00_problem_definition.html"><span class="num">00</span>Problem definition</a></li><li><a class="item" href="01_data_and_traps.html"><span class="num">01</span>Data and the traps in SEDS</a></li></ol><div class="chapter"><span class="k">Chapter 2</span><span class="t">Baselines that pass and still mislead</span></div><ol><li><a class="item" href="02_naive_baselines.html"><span class="num">02</span>The naive baselines, wrong on purpose</a></li></ol><div class="chapter"><span class="k">Chapter 3</span><span class="t">The comparison group</span></div><ol><li><a class="item" href="03_donor_pool.html"><span class="num">03</span>The donor pool</a></li><li><a class="item" href="04_did_and_event_study.html"><span class="num">04</span>Difference in differences and the event study</a></li></ol><div class="chapter"><span class="k">Chapter 4</span><span class="t">The estimate and its inference</span></div><ol><li><a class="item" href="05_synthetic_control.html"><span class="num">05</span>Synthetic control, with the inference</a></li></ol><div class="chapter"><span class="k">Chapter 5</span><span class="t">Estimator versus design</span></div><ol><li><a class="item" href="06_model_comparison.html"><span class="num">06</span>Does the answer depend on the estimator or on the design?</a></li></ol><div class="chapter"><span class="k">Chapter 6</span><span class="t">A second case, and a null</span></div><ol><li><a class="item" href="07_second_case.html"><span class="num">07</span>A second case: does the method work when the effect is small?</a></li><li><a class="item" href="08_utility_level_case.html"><span class="num">08</span>A utility-level design for Initiative 937</a></li></ol>
+    <div class="grouplabel">Reusable artifacts</div>
+    <ol><li><a class="item active" href="checklist.html">The portable checklist</a></li><li><a class="item" href="decisions.html">Decision records (ADRs)</a></li>
+      <li><a class="item" href="index.html#reproducing">Reproduce it</a></li>
+      <li><a class="item" href="https://github.com/jtdata/mv-counterfactual-baseline">Source on GitHub</a></li>
+    </ol>
+    <div class="author-card">
+      <span class="name">JT Moeller</span>
+      <span class="role">Data scientist</span>
+      <p>Causal inference, counterfactual baselines and evaluation design, from a background in energy engineering and building systems.</p>
+      <div class="links"><a href="https://github.com/jtdata">GitHub</a></div>
+    </div>
+  </div>
+</nav>
+<div id="site-main">
+<div class="md-page"><h1>The portable checklist</h1><div class="toolbar"><button class="btn" type="button" onclick="window.print()">Print or save as PDF</button><a class="btn" href="https://github.com/jtdata/mv-counterfactual-baseline/blob/main/notebooks/07_second_case.py">View the notebook source on GitHub</a></div>
+<p>This section is written to be read on its own, without the rest of the repo.</p>
+<p>It comes from two state-level counterfactual baseline studies of Washington,
+each with a single treated unit and a synthetic control built from other
+states. The <strong>first case</strong> estimates the industrial electricity avoided after
+the 2001 aluminum smelter curtailment: a large, unmistakable effect. The
+<strong>second case</strong> estimates the effect of Initiative 937, a conservation mandate
+binding from 2010, on residential and commercial electricity per head: a
+small effect that may be zero, and the study returned a null. The same
+checks apply to any one-treated-unit comparison-group design, whether the
+unit is a state, a utility territory or a single large site.</p>
+<p>The items are in the order they have to be done. Each earned its place by
+going wrong, or nearly wrong, in one of the two cases.</p>
+<p><strong>Before any data is opened</strong></p>
+<ol>
+<li><strong>Date the intervention from the statute, not the headline.</strong> The first
+case was remembered as 1999 and the data says 2001: starting there would
+have counted untreated years as treated. The second looked like 2012, the
+first renewable milestone, and the conservation targets actually bound
+from 2010: starting there would have put two treated years in the
+baseline.</li>
+<li><strong>Withhold an anticipation window and say how long.</strong> The first case
+withheld one year, the second three. In the first case Washington was
+already 12% down in the year before the treatment year, and ranked first
+of forty against placebo units in that year.</li>
+<li><strong>Register the donor pool on a mechanism</strong>, not on which pool gives the
+nicer answer, and accept that policy cleanliness and similarity trade off.
+In the second case, excluding every state with a similar policy left a
+pool that was clean on policy and poorly matched on everything else.</li>
+<li><strong>Register the test statistic.</strong> In the first case, four defensible
+statistics moved the p-value from 0.025 to 0.275, an order of magnitude,
+and it was the one design choice nobody had fixed in advance.</li>
+<li><strong>Register the outcome, and carry a second one.</strong> In the first case
+industrial electricity and total industrial energy disagree by a factor of
+two. The rule excluding states hit by the same shock moved the estimate
+by under 2 points on electricity and by nearly 6 on total energy, with the
+donor weights fitted the same way on both.</li>
+</ol>
+<p><strong>While estimating</strong></p>
+<ol start="6">
+<li><strong>Plot the treated unit against the donor pool before modelling.</strong> In the
+second case Washington converges on its donors and crosses below them, and
+that crossover, visible by eye, decides which estimator says what.</li>
+<li><strong>Test parallel trends on the baseline and report the slope.</strong> Both cases
+fail it. Then fit the slope on sub-windows: in the second case one line
+through the whole baseline had an r-squared of 0.96, and the drift it
+measured had stopped eight years before the policy.</li>
+<li><strong>Report baseline fit next to every estimate.</strong> Across eight estimators
+(seven distinct) in the first case, the correlation between baseline fit
+and reported effect was 0.78, so an estimate without its fit cannot be
+interpreted.</li>
+<li><strong>Look at the weights.</strong> If one donor carries 90% of the counterfactual,
+as one did in the second case, the study is a comparison with that one
+state and should be described as one.</li>
+<li><strong>Vary the design, not just the estimator.</strong> In the first case the design
+explained more of the variation in the estimate than the estimator did,
+and their interaction explained more than either.</li>
+</ol>
+<p><strong>Before reporting</strong></p>
+<ol start="11">
+<li><strong>Backdate into a quiet period and measure what the method invents.</strong>
+This is the check that separated the two cases. The first case's estimate
+was roughly three times the largest effect backdating invented; the
+second case's was smaller than it.</li>
+<li><strong>Use permutation, never a standard error.</strong> One treated unit means there
+is nothing to cluster on.</li>
+<li><strong>Report the smallest attainable p-value beside the p-value.</strong> With one
+treated unit and N donors it is 1/(N + 1): 0.043 with 22 donors, 0.025
+with 39. A reader should not have to work that out.</li>
+<li><strong>Find one number that needs no counterfactual.</strong> In the first case a
+bottom-up engineering estimate of the smelters' load was the firmest
+evidence, and the only check that rejected two estimators outright.</li>
+<li><strong>Publish the null.</strong> Say in writing before the data is opened that a
+null will be published. The second case was committed to that way, and it
+came back a null.</li>
+</ol>
+</div>
+<div id="pager"><a href="08_utility_level_case.html"><span class="lbl">Previous</span>A utility-level design for Initiative 937</a><a href="decisions.html" style="text-align:right"><span class="lbl">Next</span>Decision records (ADRs)</a></div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('code-toggle');
+  if (!btn) return;
+  var folds = document.querySelectorAll('details.code-fold');
+  if (!folds.length) { btn.style.display = 'none'; return; }
+  function set(open) {
+    folds.forEach(function (d) { d.open = open; });
+    btn.textContent = open ? 'Hide all code' : 'Show all code';
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    try { localStorage.setItem('showCode', open ? '1' : '0'); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('showCode'); } catch (e) {}
+  if (saved === '1') set(true);
+  btn.addEventListener('click', function () {
+    set(btn.getAttribute('aria-pressed') !== 'true');
+  });
+})();
+</script>
+</body>
+</html>
